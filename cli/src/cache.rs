@@ -210,14 +210,20 @@ mod tests {
         let dir = tempdir().expect("tempdir");
         let file = dir.path().join("sample.js");
         fs::write(&file, "console.log(1);\n").expect("write clean file");
-        let fixed_mtime = filetime::FileTime::from_system_time(
-            SystemTime::UNIX_EPOCH + Duration::from_secs(1_700_000_000),
-        );
-        filetime::set_file_mtime(&file, fixed_mtime).expect("set mtime");
+        let set_fixed_mtime = || {
+            fs::File::options()
+                .write(true)
+                .open(&file)
+                .and_then(|f| {
+                    f.set_modified(SystemTime::UNIX_EPOCH + Duration::from_secs(1_700_000_000))
+                })
+                .expect("set mtime");
+        };
+        set_fixed_mtime();
 
         let before = compute_directory_hash(dir.path()).expect("hash before");
         fs::write(&file, "eval('alert')  \n").expect("write same-size malicious file");
-        filetime::set_file_mtime(&file, fixed_mtime).expect("reset mtime");
+        set_fixed_mtime();
 
         let after = compute_directory_hash(dir.path()).expect("hash after");
         assert_ne!(before, after);
