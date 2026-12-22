@@ -107,7 +107,7 @@ resolve_rust_bin() {
         if [ -x "$path_bin_real" ] && [ "$path_bin_real" != "$self_path" ]; then
             # Confirm it's the Rust engine (Clap binary) and not another wrapper:
             # the Rust binary exposes a `safe-run` subcommand the bash CLI lacks.
-            if "$path_bin_real" --help 2>/dev/null | grep -q 'safe-run'; then
+            if grep -q 'safe-run' < <("$path_bin_real" --help 2>/dev/null); then
                 echo "$path_bin_real"
                 return 0
             fi
@@ -327,7 +327,7 @@ scan_install_hooks() {
     echo -e "\n${BOLD}=== Phase 1: Install Hook Analysis ===${NC}" | tee -a "$report_file"
 
     # Python setup.py
-    if find "$target_dir" -name "setup.py" -exec grep -l 'cmdclass\|install_requires.*subprocess\|os\.system\|os\.popen' {} \; 2>/dev/null | head -5 | grep -q .; then
+    if grep -q . < <(find "$target_dir" -name "setup.py" -exec grep -l 'cmdclass\|install_requires.*subprocess\|os\.system\|os\.popen' {} \; 2>/dev/null | head -5); then
         fail "setup.py contains suspicious install hooks" | tee -a "$report_file"
         find "$target_dir" -name "setup.py" -exec grep -n 'cmdclass\|os\.system\|subprocess\|os\.popen' {} \; 2>/dev/null | head -10 | tee -a "$report_file"
         findings=$((findings + 10))
@@ -336,7 +336,7 @@ scan_install_hooks() {
     fi
 
     # npm postinstall
-    if find "$target_dir" -name "package.json" -exec grep -l '"preinstall"\|"postinstall"\|"preuninstall"' {} \; 2>/dev/null | head -5 | grep -q .; then
+    if grep -q . < <(find "$target_dir" -name "package.json" -exec grep -l '"preinstall"\|"postinstall"\|"preuninstall"' {} \; 2>/dev/null | head -5); then
         fail "package.json contains install lifecycle scripts" | tee -a "$report_file"
         find "$target_dir" -name "package.json" -exec grep -n '"preinstall"\|"postinstall"\|"install"' {} \; 2>/dev/null | head -10 | tee -a "$report_file"
         findings=$((findings + 10))
@@ -345,7 +345,7 @@ scan_install_hooks() {
     fi
 
     # Makefile
-    if find "$target_dir" -name "Makefile" -exec grep -l "install:" {} \; 2>/dev/null | head -5 | grep -q .; then
+    if grep -q . < <(find "$target_dir" -name "Makefile" -exec grep -l "install:" {} \; 2>/dev/null | head -5); then
         local makefile_suspicious
         makefile_suspicious=$(find "$target_dir" -name "Makefile" -exec grep -n 'curl\|wget\|eval\|exec\|bash -c' {} \; 2>/dev/null | head -5)
         if [ -n "$makefile_suspicious" ]; then
@@ -617,7 +617,7 @@ run_external_scanners() {
     fi
 
     # Bandit (Python)
-    if check_tool "bandit" && find "$target_dir" -name "*.py" -not -path "*/node_modules/*" | head -1 | grep -q .; then
+    if check_tool "bandit" && grep -q . < <(find "$target_dir" -name "*.py" -not -path "*/node_modules/*" | head -1); then
         echo -e "\n${BOLD}-- Bandit scan (Python) --${NC}" | tee -a "$report_file"
         local bandit_out bandit_high
         bandit_out=$(bandit -r "$target_dir" -f json --exclude ".git,node_modules" 2>/dev/null || true)
@@ -662,12 +662,12 @@ run_external_scanners() {
     fi
 
     # safety (Python deps)
-    if check_tool "safety" && find "$target_dir" -name "requirements*.txt" | head -1 | grep -q .; then
+    if check_tool "safety" && grep -q . < <(find "$target_dir" -name "requirements*.txt" | head -1); then
         echo -e "\n${BOLD}-- Safety scan (Python deps) --${NC}" | tee -a "$report_file"
         local req_file safety_out
         req_file=$(find "$target_dir" -name "requirements*.txt" | head -1)
         safety_out=$(safety check -r "$req_file" --json 2>/dev/null || true)
-        if echo "$safety_out" | grep -q "vulnerability"; then
+        if grep -q "vulnerability" <<< "$safety_out"; then
             warn "Safety found vulnerable Python dependencies" | tee -a "$report_file"
             findings=$((findings + 5))
         else
@@ -723,18 +723,18 @@ scan_permissions() {
     fi
 
     # Docker
-    if find "$target_dir" -name "Dockerfile" -o -name "docker-compose*" 2>/dev/null | grep -q .; then
+    if grep -q . < <(find "$target_dir" -name "Dockerfile" -o -name "docker-compose*" 2>/dev/null); then
         info "Container configuration found" | tee -a "$report_file"
-        if grep -rn 'privileged\|host\|--net=host\|network_mode.*host' "$target_dir"/Dockerfile "$target_dir"/docker-compose* 2>/dev/null | grep -q .; then
+        if grep -q . < <(grep -rn 'privileged\|host\|--net=host\|network_mode.*host' "$target_dir"/Dockerfile "$target_dir"/docker-compose* 2>/dev/null); then
             fail "Container runs in privileged/host mode!" | tee -a "$report_file"
             findings=$((findings + 10))
         fi
     fi
 
     # GitHub Actions
-    if find "$target_dir" -path "*/.github/workflows/*" 2>/dev/null | grep -q .; then
+    if grep -q . < <(find "$target_dir" -path "*/.github/workflows/*" 2>/dev/null); then
         info "GitHub Actions workflows found" | tee -a "$report_file"
-        if grep -rn 'secrets\.\|GITHUB_TOKEN\|permissions:' "$target_dir/.github/workflows/" 2>/dev/null | head -5 | grep -q .; then
+        if grep -q . < <(grep -rn 'secrets\.\|GITHUB_TOKEN\|permissions:' "$target_dir/.github/workflows/" 2>/dev/null | head -5); then
             warn "CI workflows access secrets:" | tee -a "$report_file"
             grep -rn 'secrets\.\|permissions:' "$target_dir/.github/workflows/" 2>/dev/null | head -5 | tee -a "$report_file"
             findings=$((findings + 2))
@@ -851,7 +851,7 @@ cloud_threat_enrichment() {
         threat_response=$(curl -sf -H "Authorization: Bearer $token" \
             "${API_BASE_URL}/v1/threat/${dir_hash}" 2>/dev/null || echo "")
 
-        if [ -n "$threat_response" ] && echo "$threat_response" | grep -q '"hash"'; then
+        if [ -n "$threat_response" ] && grep -q '"hash"' <<< "$threat_response"; then
             local threat_name threat_desc threat_severity
             threat_name=$(echo "$threat_response" | grep -o '"package_name":"[^"]*"' | head -1 | cut -d'"' -f4)
             threat_desc=$(echo "$threat_response" | grep -o '"description":"[^"]*"' | head -1 | cut -d'"' -f4)
@@ -1085,7 +1085,7 @@ cmd_fetch() {
     safe_name=$(echo "$raw_name" | sed 's/[^a-zA-Z0-9._-]/_/g' | cut -c1-100)
     curl -sL -- "$url" -o "$target/$safe_name" 2>/dev/null
     local downloaded="$target/$safe_name"
-    if file "$downloaded" | grep -q 'gzip\|tar\|zip\|compressed'; then
+    if grep -q 'gzip\|tar\|zip\|compressed' < <(file "$downloaded"); then
         local extract_dir="$target/extracted"
         mkdir -p "$extract_dir"
         if [[ "$downloaded" == *.zip ]]; then
