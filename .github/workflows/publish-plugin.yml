@@ -130,7 +130,7 @@ jobs:
             echo "## Prerequisites"
             echo
             echo "- Claude Code 1.0.33+"
-            echo "- Sigil CLI installed: \`brew install nomarj/tap/sigil\` or \`npm install -g @nomark/sigil\`"
+            echo "- Sigil CLI installed: \`brew install nomarj/tap/sigil\` or \`npm install -g @nomarj/sigil\`"
             echo
             echo "## Documentation"
             echo

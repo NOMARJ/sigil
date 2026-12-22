@@ -4,7 +4,7 @@ The Forge discovery feature has been removed from the Sigil MCP server.
 
 ## What was removed
 
-The following tools no longer exist in `@nomark/sigil-mcp-server` (removed in the discovery-feature sunset; see the "Forge tools removed" comments in `src/index.ts`):
+The following tools no longer exist in `@nomark-ai/sigil-mcp-server` (removed in the discovery-feature sunset; see the "Forge tools removed" comments in `src/index.ts`):
 
 - `forge_search` — semantic search for AI agent skills and MCP servers
 - `forge_stack` — curated stacks of compatible tools for a use case

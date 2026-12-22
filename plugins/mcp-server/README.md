@@ -31,17 +31,9 @@ If the Sigil CLI binary is not found, CLI-backed tools return install instructio
 
 ## Installation
 
-> **Note**: `@nomark/sigil-mcp-server` v1.3.0 is not yet published to npm. The `npx` path below is the target state and will work once the package is published. Until then, install from source and point your MCP client at `node .../dist/index.js`.
+> **Note**: this Node.js server is not on npm. Most people should use the server built into the Sigil CLI, `sigil mcp`, which needs no build. Build this one from source only if you need its database-backed tools.
 
-### Via npx (once published)
-
-Once the package is published to npm, no install step will be needed — MCP clients can launch it directly:
-
-```bash
-npx -y @nomark/sigil-mcp-server
-```
-
-### From source (current working path)
+### From source
 
 ```bash
 cd plugins/mcp-server
@@ -62,17 +54,17 @@ Without it, the server still starts and the database-backed tools still work.
 
 ## Configuration
 
-> **Note**: The `npx`-based configurations below take effect once `@nomark/sigil-mcp-server` v1.3.0 is published to npm. Until then, build from source (see above) and use `"command": "node", "args": ["/path/to/sigil/plugins/mcp-server/dist/index.js"]` instead of the `npx` command/args.
+The examples below use the built-in server. To use this one, set `"command": "node", "args": ["/path/to/sigil/plugins/mcp-server/dist/index.js"]`.
 
 ### Claude Code (via the Sigil plugin — automatic)
 
-The `sigil-security` Claude Code plugin registers this MCP server automatically through the `mcpServers` field in its `plugin.json` — the automatic registration takes effect once the package is published to npm:
+The `sigil-security` Claude Code plugin registers the CLI's built-in server (`sigil mcp`) automatically:
 
 ```bash
 claude plugin install sigil-security@sigil-marketplace
 ```
 
-Once the package is published, no manual MCP configuration is needed when the plugin is installed.
+No manual MCP configuration is needed when the plugin is installed.
 
 ### Claude Code / any MCP client (manual)
 
@@ -82,11 +74,8 @@ Add to your project's `.mcp.json` (or your client's MCP server settings):
 {
   "mcpServers": {
     "sigil": {
-      "command": "npx",
-      "args": ["-y", "@nomark/sigil-mcp-server"],
-      "env": {
-        "SIGIL_BINARY": "sigil"
-      }
+      "command": "sigil",
+      "args": ["mcp"]
     }
   }
 }
@@ -99,8 +88,8 @@ Add to your Cursor MCP settings (Settings > MCP Servers):
 ```json
 {
   "sigil": {
-    "command": "npx",
-    "args": ["-y", "@nomark/sigil-mcp-server"]
+    "command": "sigil",
+    "args": ["mcp"]
   }
 }
 ```
@@ -113,8 +102,8 @@ Add to your Windsurf MCP configuration:
 {
   "mcpServers": {
     "sigil": {
-      "command": "npx",
-      "args": ["-y", "@nomark/sigil-mcp-server"]
+      "command": "sigil",
+      "args": ["mcp"]
     }
   }
 }
@@ -165,7 +154,7 @@ GitHub account or organisation, so publishing needs the NOMARJ GitHub identity.
 validates that the npm package named in `server.json` exists and that its
 `package.json` carries an `mcpName` field equal to the `server.json` name
 (`"mcpName": "io.github.nomarj/sigil"` is already set). Until
-`@nomark/sigil-mcp-server@<version>` is on npm, `mcp-publisher publish` is
+`@nomark-ai/sigil-mcp-server@<version>` is on npm, `mcp-publisher publish` is
 rejected.
 
 Steps, once the npm release is live:

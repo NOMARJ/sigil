@@ -214,14 +214,14 @@ Any MCP-compatible client (Cursor, Windsurf, custom agents) can use Sigil's tool
 {
   "mcpServers": {
     "sigil": {
-      "command": "npx",
-      "args": ["-y", "@nomark/sigil-mcp-server"]
+      "command": "sigil",
+      "args": ["mcp"]
     }
   }
 }
 ```
 
-> **Note**: `@nomark/sigil-mcp-server` v1.3.0 is not yet published to npm — the `npx` config above will work once it is. Until then, build from source (`cd plugins/mcp-server && npm install && npm run build`) and point your MCP client at `node /path/to/sigil/plugins/mcp-server/dist/index.js`.
+The server is built into the Sigil CLI (`sigil mcp`), so the `sigil` binary must be on your `PATH`. There is no separate npm package to install.
 
 [**→ See MCP integration guide**](docs/mcp.md)
 

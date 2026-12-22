@@ -28,7 +28,7 @@ for the tag.
 | PyPI wrapper | `sigilsec` | `workflow_dispatch` with `tag` | `publish-pypi.yml` | none — PyPI Trusted Publishing (OIDC) |
 | Homebrew | `nomarj/tap` formula | release published, or `workflow_dispatch` | `update-homebrew.yml` | `HOMEBREW_TAP_TOKEN` |
 | Docker | `nomark/sigil`, `nomark/sigil-full` | push tag `vX.Y.Z` | `docker.yml` | Docker Hub creds |
-| MCP server | `@nomark/sigil-mcp-server` | push tag `mcp-vX.Y.Z` | `publish-mcp.yml` | `NPM_TOKEN` |
+| MCP server | `@nomark-ai/sigil-mcp-server` | push tag `mcp-vX.Y.Z` | `publish-mcp.yml` | `NPM_TOKEN` |
 | MCP registry | `plugins/mcp-server/server.json` | manual, `mcp-publisher` | — | GitHub identity for `io.github.nomarj` |
 | VS Code | `nomark.sigil-security` | push tag `vscode-vX.Y.Z` | `publish-vscode.yml` | `VSCE_PAT` |
 | JetBrains | `dev.nomark.sigil` | push tag `jetbrains-vX.Y.Z` | `publish-jetbrains.yml` | JetBrains Marketplace token |
@@ -308,7 +308,7 @@ python3 -m venv /tmp/sigil-verify && /tmp/sigil-verify/bin/pip install "sigilsec
 npx --yes @nomarj/sigil@X.Y.Z --version
 
 # MCP server: it speaks stdio, so a clean startup is the check
-npx --yes @nomark/sigil-mcp-server@X.Y.Z     # then Ctrl-C
+npx --yes @nomark-ai/sigil-mcp-server@X.Y.Z     # then Ctrl-C
 # ...and from a real client: add it to .mcp.json and confirm the tools appear
 
 # Homebrew

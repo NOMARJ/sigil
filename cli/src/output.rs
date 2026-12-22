@@ -572,7 +572,7 @@ pub fn scan_sarif_document(
                 "driver": {
                     "name": "Sigil",
                     "version": env!("CARGO_PKG_VERSION"),
-                    "informationUri": "https://github.com/nomark/sigil",
+                    "informationUri": "https://github.com/NOMARJ/sigil",
                     "rules": generate_rules(&all_findings)
                 }
             },
