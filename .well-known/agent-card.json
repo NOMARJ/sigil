@@ -104,15 +104,16 @@
   },
   "integrations": {
     "mcp_server": {
-      "install": "npm install -g @nomark/sigil-mcp-server",
+      "install": "npm install -g @nomarj/sigil",
       "config_example": {
         "sigil": {
-          "command": "sigil-mcp-server"
+          "command": "sigil",
+          "args": ["mcp"]
         }
       }
     },
     "skills": {
-      "install": "npx skills add @nomark/sigil-security"
+      "install": "claude plugin marketplace add NOMARJ/sigil && claude plugin install sigil-security@sigil-marketplace"
     }
   },
   "resources": [

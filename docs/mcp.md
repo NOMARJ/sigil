@@ -77,11 +77,11 @@ line. The server writes nothing but protocol messages to stdout.
 
 #### Node.js server (nine tools)
 
-> **Note**: `@nomark/sigil-mcp-server` v1.3.0 is not yet published to npm. The `npx`-based configurations below are the target state and will work once the package is published. Until then, build the server from source (`cd plugins/mcp-server && npm install && npm run build`) and point your MCP client at `node /path/to/sigil/plugins/mcp-server/dist/index.js` — see [Building from Source](#building-from-source-current-working-path) below.
+> **Note**: the Node.js server is not on npm. Build it from source: see [Building from Source](#building-from-source). The client configurations below use the CLI's built-in server (`sigil mcp`), which needs no build.
 
 #### Claude Code (Plugin — Recommended)
 
-The Sigil Claude Code plugin registers the MCP server automatically — the automatic `npx`-based registration takes effect once `@nomark/sigil-mcp-server` is published to npm. No manual MCP configuration is needed:
+The Sigil Claude Code plugin registers `sigil mcp` automatically. No manual MCP configuration is needed:
 
 ```bash
 claude plugin marketplace add NOMARJ/sigil
@@ -90,14 +90,14 @@ claude plugin install sigil-security@sigil-marketplace
 
 #### Claude Code (Manual)
 
-Run `claude mcp add --scope user sigil -- npx -y @nomark/sigil-mcp-server` (without `--scope user` the server is registered for the current project only), or add this entry to the `mcpServers` object in `~/.claude.json`, where Claude Code keeps user-scope servers (`claude_desktop_config.json` is Claude Desktop's file, which Claude Code does not read):
+Run `claude mcp add --scope user sigil -- sigil mcp` (without `--scope user` the server is registered for the current project only), or add this entry to the `mcpServers` object in `~/.claude.json`, where Claude Code keeps user-scope servers (`claude_desktop_config.json` is Claude Desktop's file, which Claude Code does not read):
 
 ```json
 {
   "mcpServers": {
     "sigil": {
-      "command": "npx",
-      "args": ["-y", "@nomark/sigil-mcp-server"]
+      "command": "sigil",
+      "args": ["mcp"]
     }
   }
 }
@@ -111,8 +111,8 @@ Add a `.mcp.json` file to your project root:
 {
   "mcpServers": {
     "sigil": {
-      "command": "npx",
-      "args": ["-y", "@nomark/sigil-mcp-server"]
+      "command": "sigil",
+      "args": ["mcp"]
     }
   }
 }
@@ -125,8 +125,8 @@ Open **Settings > MCP Servers** and add:
 ```json
 {
   "sigil": {
-    "command": "npx",
-    "args": ["-y", "@nomark/sigil-mcp-server"]
+    "command": "sigil",
+    "args": ["mcp"]
   }
 }
 ```
@@ -135,9 +135,9 @@ Open **Settings > MCP Servers** and add:
 
 Open **Settings > MCP** and add the same configuration as Cursor.
 
-#### Building from Source (Current Working Path)
+#### Building from Source
 
-Until `@nomark/sigil-mcp-server` is published to npm, this is the working install path (it also works if you simply prefer a local checkout):
+To run the Node.js server, build it from a local checkout:
 
 ```bash
 cd plugins/mcp-server
@@ -457,23 +457,20 @@ Agent runs on a schedule or on demand
 | `SIGIL_BINARY`  | `sigil`                   | Path to the Sigil CLI binary. Set this if `sigil` is not in your `$PATH`. |
 | `SIGIL_API_URL` | `https://api.sigilsec.ai` | Base URL for the public scan database used by `sigil_check_package` and `sigil_search_database`. |
 
-**Example:** If Sigil is installed in a custom location:
+**Example:** If Sigil is installed in a custom location, give the built-in server's full path:
 
 ```json
 {
   "mcpServers": {
     "sigil": {
-      "command": "npx",
-      "args": ["-y", "@nomark/sigil-mcp-server"],
-      "env": {
-        "SIGIL_BINARY": "/opt/sigil/bin/sigil"
-      }
+      "command": "/opt/sigil/bin/sigil",
+      "args": ["mcp"]
     }
   }
 }
 ```
 
-(Until `@nomark/sigil-mcp-server` v1.3.0 is published to npm, replace the `npx` command/args with `"command": "node", "args": ["/path/to/sigil/plugins/mcp-server/dist/index.js"]`.)
+The Node.js server reads `SIGIL_BINARY` instead.
 
 ---
 

@@ -17,8 +17,8 @@
 - Classifications: GET https://api.sigilsec.ai/forge/classifications/mcps
 
 ## MCP Server Tools
-Install: build from source — https://github.com/NOMARJ/sigil/tree/main/plugins/mcp-server
-(npm package @nomark/sigil-mcp-server is not yet published; this line will change to `npm install -g @nomark/sigil-mcp-server` when it is)
+Install the Sigil CLI, then run the built-in server: `sigil mcp`
+The Node.js server with the tools below is built from source: https://github.com/NOMARJ/sigil/tree/main/plugins/mcp-server
 
 Available tools:
 - sigil_scan: Scan files/directories for security issues

@@ -240,7 +240,6 @@
         "line_contains": [
           "curl -fsSLO https://www.sigilsec.ai/install.sh",
           "curl -fsSLO https://raw.githubusercontent.com/NOMARJ/sigil/main/install.sh",
-          "curl -fsSL \"https://raw.githubusercontent.com/nomark/sigil/main/bin/sigil\"",
           "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs",
           "github.com/${{ github.repository }}/releases/download/",
           "github.com/NOMARJ/sigil/releases/download/",

@@ -28,6 +28,15 @@ jobs:
           scandir: bin/
           severity: warning
 
+  # ── Package and repository names ─────────────────────────────────────────────
+  check-owned-names:
+    name: Check package and repository names
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: No unowned npm scope or GitHub owner
+        run: scripts/check-owned-names.sh
+
   # ── GitHub workflows ────────────────────────────────────────────────────────
   lint-workflows:
     name: Lint Workflows (actionlint)

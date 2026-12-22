@@ -39,7 +39,7 @@ jobs:
             VERSION="${GITHUB_REF#refs/tags/mcp-v}"
           fi
           echo "version=${VERSION}" >> $GITHUB_OUTPUT
-          echo "Publishing @nomark/sigil-mcp-server version: ${VERSION}"
+          echo "Publishing @nomark-ai/sigil-mcp-server version: ${VERSION}"
 
       - name: Verify version matches package.json
         run: |

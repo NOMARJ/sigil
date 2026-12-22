@@ -220,7 +220,7 @@ sigil-scan:
 ```yaml
 # .pre-commit-config.yaml
 repos:
-  - repo: https://github.com/nomark/sigil
+  - repo: https://github.com/NOMARJ/sigil
     rev: v0.1.0
     hooks:
       - id: sigil-scan

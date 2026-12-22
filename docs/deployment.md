@@ -540,7 +540,7 @@ Sigil provides a reusable GitLab CI template for running security scans in your 
 
 ```yaml
 include:
-  - remote: 'https://raw.githubusercontent.com/nomark/sigil/main/.gitlab-ci-template.yml'
+  - remote: 'https://raw.githubusercontent.com/NOMARJ/sigil/main/.gitlab-ci-template.yml'
 ```
 
 **From a local copy:**
@@ -568,7 +568,7 @@ Override these variables in your `.gitlab-ci.yml`:
 
 ```yaml
 include:
-  - remote: 'https://raw.githubusercontent.com/nomark/sigil/main/.gitlab-ci-template.yml'
+  - remote: 'https://raw.githubusercontent.com/NOMARJ/sigil/main/.gitlab-ci-template.yml'
 
 variables:
   SIGIL_SCAN_PATH: "."
@@ -580,7 +580,7 @@ variables:
 
 The GitLab CI template:
 
-1. Installs the Sigil CLI (from GitHub releases or falls back to the bash script)
+1. Installs the Sigil CLI from the GitHub release, and stops if its checksum does not match
 2. Runs the scan on `$SIGIL_SCAN_PATH`
 3. Parses the results and extracts risk score, verdict, and findings count
 4. Generates a `metrics.txt` file with Prometheus-compatible metrics
@@ -611,23 +611,15 @@ The scan runs automatically on:
 ### From Release
 
 ```bash
-# macOS (ARM)
-curl -sL https://github.com/nomark/sigil/releases/latest/download/sigil-macos-arm64 -o sigil
-chmod +x sigil && sudo mv sigil /usr/local/bin/
-
-# Linux (x64)
-curl -sL https://github.com/nomark/sigil/releases/latest/download/sigil-linux-x64 -o sigil
-chmod +x sigil && sudo mv sigil /usr/local/bin/
-
-# Or use the bash fallback (no build required)
-curl -sL https://raw.githubusercontent.com/nomark/sigil/main/bin/sigil -o sigil
-chmod +x sigil && sudo mv sigil /usr/local/bin/
+# Downloads the release for this machine and checks it against SHA256SUMS.txt
+curl -fsSLO https://www.sigilsec.ai/install.sh
+sh install.sh
 ```
 
 ### From Source
 
 ```bash
-git clone https://github.com/nomark/sigil.git
+git clone https://github.com/NOMARJ/sigil.git
 cd sigil
 
 # Rust CLI

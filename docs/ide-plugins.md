@@ -122,7 +122,7 @@ Build from the repo:
 cd plugins/mcp-server && npm install && npm run build
 ```
 
-`npx @nomark/sigil-mcp-server` will be available once the package is published to npm.
+To avoid the build, use the server built into the CLI instead: `sigil mcp`.
 
 ### Configure
 
