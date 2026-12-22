@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "sigil": {
-      "command": "npx",
-      "args": ["-y", "@nomark/sigil-mcp-server"]
+      "command": "sigil",
+      "args": ["mcp"]
     }
   }
 }

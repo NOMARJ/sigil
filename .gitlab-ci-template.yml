@@ -7,7 +7,7 @@
 #
 # Usage:
 #   include:
-#     - remote: 'https://raw.githubusercontent.com/nomark/sigil/main/.gitlab-ci-template.yml'
+#     - remote: 'https://raw.githubusercontent.com/NOMARJ/sigil/main/.gitlab-ci-template.yml'
 #
 #   # Override variables as needed:
 #   variables:
@@ -44,22 +44,20 @@ sigil-scan:
     GIT_DEPTH: 50
   before_script:
     - apt-get update -qq && apt-get install -y -qq git curl file > /dev/null 2>&1
-    # Install Sigil CLI
+    # Install the Sigil CLI. A failed download or checksum stops the job.
     - |
+      set -eu
       if [ "$SIGIL_VERSION" = "latest" ]; then
-        SIGIL_DOWNLOAD_URL="https://github.com/nomark/sigil/releases/latest/download/sigil-linux-x64.tar.gz"
+        SIGIL_BASE="https://github.com/NOMARJ/sigil/releases/latest/download"
       else
-        SIGIL_DOWNLOAD_URL="https://github.com/nomark/sigil/releases/download/${SIGIL_VERSION}/sigil-linux-x64.tar.gz"
+        SIGIL_BASE="https://github.com/NOMARJ/sigil/releases/download/${SIGIL_VERSION}"
       fi
-      echo "Downloading Sigil from ${SIGIL_DOWNLOAD_URL}..."
-      if curl -fsSL "$SIGIL_DOWNLOAD_URL" | tar xz -C /usr/local/bin/ 2>/dev/null; then
-        chmod +x /usr/local/bin/sigil
-        echo "Sigil CLI installed from release."
-      else
-        echo "Release binary not available — falling back to bash script."
-        curl -fsSL "https://raw.githubusercontent.com/nomark/sigil/main/bin/sigil" -o /usr/local/bin/sigil
-        chmod +x /usr/local/bin/sigil
-      fi
+      mkdir -p /tmp/sigil-dl
+      curl -fsSL -o /tmp/sigil-dl/sigil-linux-x64.tar.gz "${SIGIL_BASE}/sigil-linux-x64.tar.gz"
+      curl -fsSL -o /tmp/sigil-dl/SHA256SUMS.txt "${SIGIL_BASE}/SHA256SUMS.txt"
+      (cd /tmp/sigil-dl && grep " sigil-linux-x64.tar.gz\$" SHA256SUMS.txt | sha256sum -c -)
+      tar -xzf /tmp/sigil-dl/sigil-linux-x64.tar.gz -C /usr/local/bin sigil
+      set +eu
     - sigil config --init
   script:
     - |

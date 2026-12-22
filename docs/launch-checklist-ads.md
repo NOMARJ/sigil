@@ -65,9 +65,6 @@ with `docs/data-handling.md` rule 1–3 or are unsourced:
 
 - [ ] Cut a v1.3.0 GitHub release so `install.sh` serves the current CLI
       (it installs the latest release tag, currently v1.2.1).
-- [ ] Publish `@nomark/sigil-mcp-server` to npm (README and `llms.txt`
-      currently carry "not yet published" caveats to keep instructions
-      honest — remove them once live).
 - [ ] FP-narrowing pass on the ≥ High rules (tracked as High item 0 in
       `docs/known-risks.md`).
 - [ ] Uptime alerting on `api.sigilsec.ai/health` and the dashboard.
