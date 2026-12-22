@@ -1,0 +1,147 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NOMARK System",
+  "description": "Schema for system identity, mission, and architecture overview. Replaces NOMARK.md.",
+  "type": "object",
+  "required": [
+    "$meta",
+    "document_id",
+    "version",
+    "name",
+    "mission",
+    "identity",
+    "architecture",
+    "runtime"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$meta": {
+      "$ref": "#/definitions/meta_block"
+    },
+    "document_id": {
+      "type": "string",
+      "const": "system"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "name": {
+      "type": "string",
+      "description": "System name"
+    },
+    "mission": {
+      "type": "string",
+      "description": "One sentence mission statement"
+    },
+    "identity": {
+      "type": "object",
+      "required": ["what", "why", "how"],
+      "additionalProperties": false,
+      "properties": {
+        "what": { "type": "string" },
+        "why": { "type": "string" },
+        "how": { "type": "string" }
+      }
+    },
+    "architecture": {
+      "type": "object",
+      "required": ["layers"],
+      "additionalProperties": false,
+      "properties": {
+        "layers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/layer"
+          }
+        },
+        "principles": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "required": ["description"],
+      "additionalProperties": false,
+      "properties": {
+        "description": { "type": "string" },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/component"
+          }
+        },
+        "chain_model": {
+          "type": "string",
+          "description": "Description of how chains work"
+        }
+      }
+    },
+    "divisions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/division"
+      },
+      "description": "Organisational divisions within NOMARK"
+    },
+    "capabilities": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Top-level capabilities the system provides"
+    }
+  },
+  "definitions": {
+    "meta_block": {
+      "type": "object",
+      "required": ["schema_id", "schema_version", "document_version", "created", "last_modified", "modified_by", "changelog_ref"],
+      "additionalProperties": false,
+      "properties": {
+        "schema_id": { "type": "string" },
+        "schema_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "document_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "created": { "type": "string", "format": "date-time" },
+        "last_modified": { "type": "string", "format": "date-time" },
+        "modified_by": { "type": "string" },
+        "changelog_ref": { "type": ["string", "null"] }
+      }
+    },
+    "layer": {
+      "type": "object",
+      "required": ["name", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "components": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "component": {
+      "type": "object",
+      "required": ["name", "role"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "path": { "type": "string" }
+      }
+    },
+    "division": {
+      "type": "object",
+      "required": ["name", "purpose"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "purpose": { "type": "string" },
+        "responsibilities": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

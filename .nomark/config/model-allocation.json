@@ -1,0 +1,359 @@
+{
+  "_description": "F-065 model catalog + routing rubric. Supersedes .nomark/routing.json (see its _deprecated note).",
+  "version": "1.0",
+  "models": {
+    "haiku": {
+      "model_id": "claude-haiku-4-5",
+      "tier": 0,
+      "input_per_mtok": 1,
+      "output_per_mtok": 5,
+      "status": "active",
+      "verified_at": "2026-08-03",
+      "evidence": {
+        "tasks": 2,
+        "passes": 1,
+        "pass_rate": 0.5,
+        "method": "allocations joined to their outcome records; a pass is actual.verified === true",
+        "ledger": ".nomark/metrics/allocations.jsonl",
+        "computed_on": "2026-08-03",
+        "caveat": "the ledger is git-ignored telemetry, so a cloner cannot re-derive these counts"
+      },
+      "limitations": [
+        "200K context window (vs 1M on sonnet/opus/fable)",
+        "64K max output tokens (vs 128K on the other catalog models)",
+        "effort parameter unsupported — no low/medium/high/xhigh/max tiers (errors on Haiku 4.5)"
+      ],
+      "effort_tiers": [],
+      "source": {
+        "ref": "Anthropic claude-api skill bundle 2.1.220 — shared/models.md \"Current Models\" table (upstream cache date 2026-06-24)",
+        "checked_on": "2026-08-03"
+      }
+    },
+    "sonnet": {
+      "model_id": "claude-sonnet-5",
+      "tier": 1,
+      "input_per_mtok": 3,
+      "output_per_mtok": 15,
+      "status": "active",
+      "verified_at": "2026-08-03",
+      "evidence": {
+        "tasks": 12,
+        "passes": 10,
+        "pass_rate": 0.8333,
+        "method": "allocations joined to their outcome records; a pass is actual.verified === true",
+        "ledger": ".nomark/metrics/allocations.jsonl",
+        "computed_on": "2026-08-03",
+        "caveat": "the ledger is git-ignored telemetry, so a cloner cannot re-derive these counts"
+      },
+      "limitations": [
+        "introductory pricing ($2/$10 per MTok) expires 2026-08-31; reverts to $3/$15",
+        "new tokenizer emits ~30% more tokens than Sonnet 4.6 for the same text"
+      ],
+      "source": {
+        "ref": "Anthropic claude-api skill bundle 2.1.220 — shared/models.md \"Current Models\" table (upstream cache date 2026-06-24)",
+        "checked_on": "2026-08-03"
+      }
+    },
+    "opus": {
+      "model_id": "claude-opus-5",
+      "tier": 2,
+      "input_per_mtok": 5,
+      "output_per_mtok": 25,
+      "status": "active",
+      "verified_at": "2026-08-03",
+      "evidence": {
+        "tasks": 60,
+        "passes": 53,
+        "pass_rate": 0.8833,
+        "method": "allocations joined to their outcome records; a pass is actual.verified === true",
+        "ledger": ".nomark/metrics/allocations.jsonl",
+        "computed_on": "2026-08-03",
+        "caveat": "the ledger is git-ignored telemetry, so a cloner cannot re-derive these counts"
+      },
+      "source": {
+        "ref": "Anthropic claude-api skill bundle 2.1.220 — shared/models.md \"Current Models\" table (upstream cache date 2026-06-24)",
+        "checked_on": "2026-08-03"
+      }
+    },
+    "fable": {
+      "model_id": "claude-fable-5",
+      "tier": 3,
+      "input_per_mtok": 10,
+      "output_per_mtok": 50,
+      "status": "active",
+      "verified_at": "2026-08-03",
+      "evidence": {
+        "tasks": 25,
+        "passes": 15,
+        "pass_rate": 0.6,
+        "method": "allocations joined to their outcome records; a pass is actual.verified === true",
+        "ledger": ".nomark/metrics/allocations.jsonl",
+        "computed_on": "2026-08-03",
+        "caveat": "the ledger is git-ignored telemetry, so a cloner cannot re-derive these counts"
+      },
+      "role": "orchestrator",
+      "limitations": [
+        "premium pricing: $10/$50 per MTok, above Opus tier",
+        "requires 30-day data retention — unavailable under zero-data-retention (ZDR requests return 400)",
+        "safety refusal classifiers may decline cyber/bio requests (stop_reason: refusal)"
+      ],
+      "source": {
+        "ref": "Anthropic claude-api skill bundle 2.1.220 — shared/models.md \"Current Models\" table (upstream cache date 2026-06-24)",
+        "checked_on": "2026-08-03"
+      }
+    }
+  },
+  "current_models": [
+    {
+      "model_id": "claude-opus-5",
+      "observed_in": "KITT run kitt-20260802-bring-nomark-mono-to-demonstrably-assess (STORY-AR-016 worker session)",
+      "observed_on": "2026-08-03",
+      "note": "the session executing this work reported claude-opus-5 as its exact model id; its allocation pinned the opus alias"
+    }
+  ],
+  "rubric": {
+    "axes": {
+      "S": "Specification — full (Done-when command + zero [NEEDS CLARIFICATION] markers) | partial | vague (no Done-when)",
+      "D": "Difficulty — trivial | moderate | complex, from the F-025 **Scope:** field",
+      "K": "Stakes/Novelty — routine | elevated (security/infra/architecture/prompt-quality categories) | critical-or-novel (irreversible, no prior instinct/memory coverage, or explicit --novel)"
+    },
+    "routing": [
+      {
+        "when": {
+          "K": "critical-or-novel"
+        },
+        "model": "fable",
+        "effort": "high"
+      },
+      {
+        "when": {
+          "S": "vague"
+        },
+        "model": "fable",
+        "effort": "high",
+        "action": "derisk-first"
+      },
+      {
+        "when": {
+          "S": "full",
+          "D": "trivial",
+          "K": "routine"
+        },
+        "model": "haiku"
+      },
+      {
+        "when": {
+          "S": "full",
+          "D": "moderate",
+          "K": "routine"
+        },
+        "model": "sonnet",
+        "effort": "medium"
+      },
+      {
+        "when": {
+          "S": "full",
+          "D": "moderate",
+          "K": "elevated"
+        },
+        "model": "sonnet",
+        "effort": "high"
+      },
+      {
+        "when": {
+          "S": "full",
+          "D": "complex"
+        },
+        "model": "opus",
+        "effort": "high"
+      },
+      {
+        "when": {
+          "S": "partial",
+          "D": "trivial",
+          "K": "routine"
+        },
+        "model": "sonnet",
+        "effort": "medium"
+      },
+      {
+        "when": {
+          "S": "partial",
+          "D": "moderate",
+          "K": "routine"
+        },
+        "model": "opus",
+        "effort": "high"
+      },
+      {
+        "when": {
+          "S": "partial"
+        },
+        "model": "opus",
+        "effort": "high"
+      }
+    ],
+    "default": {
+      "model": "opus",
+      "effort": "high"
+    },
+    "thresholds": {
+      "promotion_min_successes": 10,
+      "staleness_days": 30,
+      "max_same_tier_attempts": 2
+    }
+  },
+  "category_overrides": {
+    "retrieval": {
+      "match": [
+        "retrieval only",
+        "retrieval-only",
+        "read-only inventory",
+        "read-only list",
+        "grep and list",
+        "inventory of",
+        "list every file",
+        "enumerate every"
+      ],
+      "k": "routine",
+      "d_hint": "trivial",
+      "notes": "Mechanical read/grep/list/inventory work — no judgment, no code changes. Added 2026-09-14, owner-reported: two pure-retrieval tasks (\"Retrieval only: list every hook file under claude-harness/hooks...\" and \"Read-only inventory: list every hook file and report its purpose\") scored opus/high and fable/high, and both were verified on haiku. Listed FIRST because matchCategory breaks same-stakes ties by insertion order and both tasks also contain \"hook\" (harness). It cannot de-escalate an elevated category at any position: matchCategory ranks elevated above routine on a multi-match. Keywords are multi-word for precision, not for safety — under the first-key-wins matcher this entry originally shipped with, a bare \"list every\" was measured capturing \"list every supabase table in the kubernetes cluster\" (infrastructure) and \"list every vulnerability in the dependency tree\" (security); under the rank-based matcher that replaced it, it no longer can. The rank is the guard."
+    },
+    "infrastructure": {
+      "match": [
+        "terraform",
+        "azure",
+        "aws",
+        "gcp",
+        "deploy",
+        "pipeline",
+        "docker",
+        "kubernetes",
+        "vercel",
+        "supabase"
+      ],
+      "k": "elevated",
+      "notes": "Zero tolerance for hallucination. Resource names must be exact. Migrated from routing.json model_preference=opus."
+    },
+    "security": {
+      "match": [
+        "audit",
+        "vulnerability",
+        "sigil",
+        "cve",
+        "security",
+        "pentest",
+        "owasp",
+        "secrets"
+      ],
+      "k": "elevated",
+      "notes": "False negatives are costly. Thoroughness over speed. Migrated from routing.json model_preference=opus."
+    },
+    "discovery": {
+      "match": [
+        "discover",
+        "interview",
+        "persona",
+        "journey",
+        "hcd",
+        "ideo",
+        "empathy",
+        "research"
+      ],
+      "k": "routine",
+      "notes": "Creative exploration. Divergent thinking is valuable. Migrated from routing.json model_preference=sonnet."
+    },
+    "architecture": {
+      "match": [
+        "architect",
+        "design",
+        "system",
+        "tradeoff",
+        "scalability",
+        "migration"
+      ],
+      "k": "elevated",
+      "notes": "Structural decisions are expensive to reverse. Depth matters. Migrated from routing.json model_preference=opus."
+    },
+    "documentation": {
+      "match": [
+        "readme",
+        "docs",
+        "guide",
+        "changelog",
+        "apa",
+        "tutorial",
+        "explanation"
+      ],
+      "k": "routine",
+      "notes": "Clarity matters more than creativity. Migrated from routing.json model_preference=sonnet."
+    },
+    "testing": {
+      "match": [
+        "test",
+        "tdd",
+        "coverage",
+        "spec",
+        "assert",
+        "jest",
+        "agent-browser",
+        "vitest"
+      ],
+      "k": "routine",
+      "notes": "Precision in assertions. No flaky tests. Migrated from routing.json model_preference=sonnet."
+    },
+    "refactor": {
+      "match": [
+        "refactor",
+        "simplify",
+        "clean",
+        "lint",
+        "format",
+        "rename",
+        "extract"
+      ],
+      "k": "routine",
+      "d_hint": "trivial",
+      "notes": "Mechanical transformation. Speed over depth. Migrated from routing.json model_preference=haiku."
+    },
+    "prompt-quality": {
+      "match": [
+        "refine",
+        "optimise",
+        "acceptance criteria",
+        "handoff",
+        "prompt engineer",
+        "breach pattern",
+        "graduation"
+      ],
+      "k": "elevated",
+      "notes": "Prompt quality requires precision. Ambiguity detection demands careful reasoning. Migrated from routing.json model_preference=opus."
+    },
+    "bugfix": {
+      "match": [
+        "fix",
+        "bug",
+        "broken",
+        "error",
+        "crash",
+        "regression",
+        "debug"
+      ],
+      "k": "routine",
+      "notes": "Root cause analysis requires careful reasoning. No guessing. Migrated from routing.json model_preference=sonnet."
+    },
+    "harness": {
+      "match": [
+        "skill",
+        "hook",
+        "harness",
+        "claude.md",
+        "frontmatter",
+        "slash command",
+        "allocate config"
+      ],
+      "k": "routine",
+      "notes": "Meta/harness work (skills, hooks, agent frontmatter, CLAUDE.md). Added 2026-07-14, owner-approved — F-065 dogfood found the novelty proxy over-allocating this work to fable."
+    }
+  }
+}

@@ -1,0 +1,308 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NOMARK Command Definition",
+  "description": "Schema for defining executable commands in the NOMARK v2 runtime.",
+  "type": "object",
+  "required": [
+    "$meta",
+    "command_id",
+    "namespace",
+    "name",
+    "version",
+    "intent",
+    "interface",
+    "behaviour",
+    "governance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$meta": {
+      "$ref": "#/definitions/meta_block"
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^cmd-[a-z0-9-]+$",
+      "description": "Unique identifier. e.g. cmd-tc, cmd-nomark-learn"
+    },
+    "namespace": {
+      "type": "string",
+      "enum": [
+        "nomark",
+        "tc",
+        "growth",
+        "sigil",
+        "ops"
+      ],
+      "description": "Command namespace grouping"
+    },
+    "name": {
+      "type": "string",
+      "description": "Slash command as invoked. e.g. /tc, /learn"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "intent": {
+      "type": "string",
+      "description": "One sentence. What this command does. No ambiguity."
+    },
+    "interface": {
+      "type": "object",
+      "required": [
+        "inputs",
+        "output"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/param"
+          }
+        },
+        "output": {
+          "$ref": "#/definitions/output_spec"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/flag"
+          }
+        }
+      }
+    },
+    "behaviour": {
+      "type": "object",
+      "required": [
+        "steps",
+        "constraints"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/step"
+          },
+          "description": "Ordered execution steps. Agent follows these literally."
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Hard rules. Violation = command failure."
+        },
+        "fallback": {
+          "type": "string",
+          "description": "What to do if the command cannot complete."
+        }
+      }
+    },
+    "governance": {
+      "type": "object",
+      "required": [
+        "charter_ref",
+        "requires_review",
+        "trust_threshold"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "charter_ref": {
+          "type": "string",
+          "description": "Charter section or rule this command operates under"
+        },
+        "requires_review": {
+          "type": "boolean",
+          "description": "Must a human approve before output is committed?"
+        },
+        "trust_threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Minimum trust score to auto-execute without escalation"
+        },
+        "escalation_target": {
+          "type": "string",
+          "description": "Who receives escalation if trust threshold not met"
+        }
+      }
+    },
+    "chain": {
+      "type": "object",
+      "description": "How this command participates in chains",
+      "additionalProperties": false,
+      "properties": {
+        "accepts_from": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Payload types this command can receive as input"
+        },
+        "emits": {
+          "type": "string",
+          "description": "Payload type this command produces"
+        },
+        "can_trigger": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Command IDs this can invoke downstream"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "meta_block": {
+      "type": "object",
+      "required": [
+        "schema_id",
+        "schema_version",
+        "document_version",
+        "created",
+        "last_modified",
+        "modified_by",
+        "changelog_ref"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_id": {
+          "type": "string",
+          "description": "ID of the schema this file conforms to"
+        },
+        "schema_version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "document_version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "created": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "last_modified": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "modified_by": {
+          "type": "string"
+        },
+        "changelog_ref": {
+          "type": ["string", "null"],
+          "description": "Path to changelog entry, null for initial creation"
+        }
+      }
+    },
+    "param": {
+      "type": "object",
+      "required": [
+        "name",
+        "type",
+        "required",
+        "description"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "string",
+            "number",
+            "boolean",
+            "object",
+            "array"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string"
+        },
+        "default": {}
+      }
+    },
+    "flag": {
+      "type": "object",
+      "required": [
+        "name",
+        "description"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "short": {
+          "type": "string",
+          "maxLength": 2
+        },
+        "description": {
+          "type": "string"
+        },
+        "default": {}
+      }
+    },
+    "output_spec": {
+      "type": "object",
+      "required": [
+        "payload_type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "payload_type": {
+          "type": "string",
+          "enum": [
+            "task",
+            "result",
+            "decision",
+            "review",
+            "escalation"
+          ]
+        },
+        "schema_ref": {
+          "type": "string",
+          "description": "Reference to output data schema in .nomark/schemas/"
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": [
+        "order",
+        "action"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "order": {
+          "type": "integer"
+        },
+        "action": {
+          "type": "string",
+          "description": "What to do. Imperative. One sentence."
+        },
+        "condition": {
+          "type": "string",
+          "description": "Only execute if this is true"
+        },
+        "on_fail": {
+          "type": "string",
+          "enum": [
+            "halt",
+            "skip",
+            "escalate",
+            "retry"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -3,6 +3,9 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
+const { fail } = require('./lib/cli-error.cjs');
+const { appendOrUnknown, writeOrUnknown, regenerate, resultOf, exitOnUnknown } = require('./lib/durable-write.cjs');
 
 const ROOT = process.cwd();
 const TRUST_DIR = path.join(ROOT, '.nomark', 'metrics', 'trust');
@@ -12,13 +15,90 @@ const PREFS_PATH = path.join(PREFS_DIR, 'preferences.json');
 const LEDGER_PATH = path.join(TRUST_DIR, 'ledger.jsonl');
 const SCHEMA_PATH = path.join(ROOT, '.nomark', 'schemas', 'mee-event.schema.json');
 
+// --- Memory-integrity ledger wiring (SEC-US-014, Memory Firewall) ---
+// Records every MEE-ledger write as a hash-chained + HMAC'd entry in the
+// central memory-integrity ledger. This is the CommonJS mirror of the
+// canonical TypeScript recorder in packages/secure/src/memory (identical
+// record format: sorted-key canonical JSON, sha256 body hash, HMAC(key, hash),
+// prev_hash chain) — a hook-path .cjs cannot depend on the package's TS build,
+// so the ~20 lines of node:crypto append are inlined here. Fail-open: a
+// recording failure NEVER blocks the MEE-ledger write (US-015 owns verification
+// strictness; writes stay open per the Memory Firewall spec).
+const MI_PRIVATE_DIR = path.join(ROOT, '.nomark', 'private');
+const MI_KEY_PATH = path.join(MI_PRIVATE_DIR, 'memory-integrity.key');
+const MI_LEDGER_PATH = path.join(MI_PRIVATE_DIR, 'memory-integrity.jsonl');
+const MI_MEE_REL_PATH = '.nomark/metrics/trust/ledger.jsonl';
+const MI_GENESIS = '0'.repeat(64);
+
+function miCanonicalize(value) {
+  const sortDeep = (v) => {
+    if (Array.isArray(v)) return v.map(sortDeep);
+    if (v && typeof v === 'object') {
+      return Object.keys(v).sort().reduce((acc, k) => { acc[k] = sortDeep(v[k]); return acc; }, {});
+    }
+    return v;
+  };
+  return JSON.stringify(sortDeep(value));
+}
+
+function miSha256(input) { return crypto.createHash('sha256').update(input, 'utf8').digest('hex'); }
+// Decode the hex key to raw bytes (fallback utf8) — mirrors the reader
+// (verify/hmac.ts#readKey + the hook's readKey) so both sides derive the same key.
+function miDecodeKey(key) {
+  return key.length > 0 && key.length % 2 === 0 && /^[0-9a-fA-F]+$/.test(key)
+    ? Buffer.from(key, 'hex')
+    : Buffer.from(key, 'utf8');
+}
+function miHmac(key, message) { return crypto.createHmac('sha256', miDecodeKey(key)).update(message, 'utf8').digest('hex'); }
+
+function miLoadOrCreateKey() {
+  if (fs.existsSync(MI_KEY_PATH)) return fs.readFileSync(MI_KEY_PATH, 'utf8').trim();
+  const key = crypto.randomBytes(32).toString('hex');
+  fs.mkdirSync(MI_PRIVATE_DIR, { recursive: true });
+  fs.writeFileSync(MI_KEY_PATH, key + '\n', { encoding: 'utf8', mode: 0o600 });
+  console.error('nomark-secure: generated memory-integrity HMAC key at .nomark/private/memory-integrity.key (gitignored — never commit; key loss requires re-attest)');
+  return key;
+}
+
+function recordMeeIntegrity() {
+  try {
+    if (!fs.existsSync(LEDGER_PATH)) return; // nothing written yet — fail-open
+    const content = fs.readFileSync(LEDGER_PATH, 'utf8');
+    const key = miLoadOrCreateKey();
+    const existing = fs.existsSync(MI_LEDGER_PATH)
+      ? fs.readFileSync(MI_LEDGER_PATH, 'utf8').split('\n').map(l => l.trim()).filter(Boolean).map(l => JSON.parse(l))
+      : [];
+    const prevHash = existing.length ? existing[existing.length - 1].hash : MI_GENESIS;
+    const body = {
+      surface: 'mee-ledger',
+      path: MI_MEE_REL_PATH,
+      content_hash: miSha256(content),
+      ts: new Date().toISOString(),
+      prev_hash: prevHash,
+    };
+    const hash = miSha256(miCanonicalize(body));
+    // HMAC over the canonical record body with only `hmac` absent (i.e. body +
+    // hash) — Scheme B, byte-identical to the reader. NOT over `hash` alone.
+    const signed = Object.assign({}, body, { hash });
+    const record = Object.assign({}, signed, { hmac: miHmac(key, miCanonicalize(signed)) });
+    fs.mkdirSync(MI_PRIVATE_DIR, { recursive: true });
+    fs.appendFileSync(MI_LEDGER_PATH, JSON.stringify(record) + '\n');
+  } catch (err) {
+    console.error(`nomark-secure: memory-integrity recording skipped (fail-open): ${err.message}`);
+  }
+}
+
 const ENTRY_CAPS = { meta: 1, pref: 20, map: 10, asn: 5, rub: 4 };
 const TOTAL_CAP = 40;
 
 // --- Schema validation (lightweight, no external deps) ---
 
 function loadSchema() {
-  return JSON.parse(fs.readFileSync(SCHEMA_PATH, 'utf8'));
+  try {
+    return JSON.parse(fs.readFileSync(SCHEMA_PATH, 'utf8'));
+  } catch (e) {
+    throw Object.assign(new Error(`cannot load the MEE event schema at ${SCHEMA_PATH}: ${e.message}`), { category: 'other' });
+  }
 }
 
 function validateEvent(event, schema) {
@@ -148,7 +228,8 @@ function readLedger() {
 
 function writeLedger(entries) {
   const lines = entries.map(e => formatLedgerLine(e.type, e.data));
-  fs.writeFileSync(LEDGER_PATH, lines.join('\n') + '\n');
+  regenerate(LEDGER_PATH, lines.join('\n') + '\n');
+  recordMeeIntegrity();
 }
 
 // --- Events I/O ---
@@ -179,28 +260,25 @@ function readAllEvents() {
 function cmdWrite(args) {
   const jsonStr = args.join(' ');
   if (!jsonStr) {
-    console.error('Usage: mee-event.cjs write <json>');
-    process.exit(1);
+    fail('input', 'Usage: mee-event.cjs write <json>');
   }
 
   let event;
   try {
     event = JSON.parse(jsonStr);
   } catch (e) {
-    console.error(`Invalid JSON: ${e.message}`);
-    process.exit(1);
+    fail('input', `Invalid JSON: ${e.message}`);
   }
 
   const schema = loadSchema();
   const errors = validateEvent(event, schema);
   if (errors.length > 0) {
-    console.error(`Validation failed:\n  ${errors.join('\n  ')}`);
-    process.exit(1);
+    fail('input', `Validation failed: ${errors.join('; ')}`);
   }
 
   const filePath = eventFilePath(event.timestamp);
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  fs.appendFileSync(filePath, JSON.stringify(event) + '\n');
+  appendOrUnknown(filePath, JSON.stringify(event) + '\n');
   console.log(JSON.stringify({ status: 'ok', file: path.basename(filePath), id: event.id }));
 }
 
@@ -219,14 +297,18 @@ function cmdColdStart() {
   const schema = loadSchema();
   const errors = validateLedgerEntry('meta', meta, schema);
   if (errors.length > 0) {
-    console.error(`Cold-start meta validation failed:\n  ${errors.join('\n  ')}`);
-    process.exit(1);
+    fail('input', `Cold-start meta validation failed: ${errors.join('; ')}`);
   }
 
   fs.mkdirSync(path.dirname(LEDGER_PATH), { recursive: true });
-  fs.writeFileSync(LEDGER_PATH, formatLedgerLine('meta', meta) + '\n');
+  writeOrUnknown(LEDGER_PATH, formatLedgerLine('meta', meta) + '\n');
+  recordMeeIntegrity();
   console.log(JSON.stringify({ status: 'ok', message: 'Cold-start ledger created' }));
 }
+
+// --- Utility: compute calibration metrics ---
+// Extracted to lib/ so this file stays under its ratchet ceiling; behaviour unchanged.
+const { computeCalibrationMetrics } = require('./lib/mee-calibration-metrics.cjs');
 
 // --- Subcommand: aggregate ---
 
@@ -318,6 +400,10 @@ function cmdAggregate() {
     }
   }
 
+  // Collect calibration events (archive_event type is 'archive_event', not checked in readAllEvents)
+  // Calibration events are stored separately with type detection
+  const calibrationEvents = events.filter(e => e.prediction !== undefined && e.confidence !== undefined && e.actual_outcome !== undefined);
+
   // Auto-discover scoped entries (3+ corrections in same scope)
   for (const [scopeKey, count] of scopeTracker) {
     if (count < 3) continue;
@@ -365,16 +451,20 @@ function cmdAggregate() {
     asns.push(asn);
   }
 
+  // Compute calibration metrics
+  const calibrationMetrics = computeCalibrationMetrics(calibrationEvents);
+
   // Write aggregate state
-  const aggregate = { prefs, asns, event_count: events.length, aggregated_at: today };
+  const aggregate = { prefs, asns, calibration: calibrationMetrics, event_count: events.length, aggregated_at: today };
   fs.mkdirSync(PREFS_DIR, { recursive: true });
-  fs.writeFileSync(PREFS_PATH, JSON.stringify(aggregate, null, 2));
+  regenerate(PREFS_PATH, JSON.stringify(aggregate, null, 2));
 
   console.log(JSON.stringify({
     status: 'ok',
     event_count: events.length,
     prefs: prefs.length,
-    asns: asns.length
+    asns: asns.length,
+    calibration_events: calibrationMetrics.n
   }));
 }
 
@@ -382,8 +472,7 @@ function cmdAggregate() {
 
 function cmdProject() {
   if (!fs.existsSync(PREFS_PATH)) {
-    console.error('No aggregate state found. Run `aggregate` first.');
-    process.exit(1);
+    fail('input', 'No aggregate state found. Run `aggregate` first.');
   }
 
   const aggregate = JSON.parse(fs.readFileSync(PREFS_PATH, 'utf8'));
@@ -400,6 +489,10 @@ function cmdProject() {
 
   meta.signals = aggregate.event_count || 0;
   meta.updated = today;
+
+  // A freshly empty aggregate supersedes any previously projected score.
+  if (aggregate.calibration?.n > 0) meta.calibration_metrics = aggregate.calibration;
+  else if (aggregate.calibration?.n === 0) delete meta.calibration_metrics;
 
   // Update profile from top preferences
   const topPrefs = [...aggregate.prefs]
@@ -505,8 +598,7 @@ function cmdProject() {
 function cmdAdaptCode() {
   const scorePath = path.join(TRUST_DIR, 'score.json');
   if (!fs.existsSync(scorePath)) {
-    console.error('No trust score found at .nomark/metrics/trust/score.json');
-    process.exit(1);
+    fail('input', 'No trust score found at .nomark/metrics/trust/score.json');
   }
 
   const score = JSON.parse(fs.readFileSync(scorePath, 'utf8'));
@@ -573,7 +665,7 @@ function cmdAdaptCode() {
     }
     const filePath = eventFilePath(event.timestamp);
     fs.mkdirSync(path.dirname(filePath), { recursive: true });
-    fs.appendFileSync(filePath, JSON.stringify(event) + '\n');
+    appendOrUnknown(filePath, JSON.stringify(event) + '\n');
     written++;
   }
 
@@ -672,17 +764,14 @@ function cmdSync() {
 function cmdAdaptCowork(args) {
   const jsonStr = args.join(' ');
   if (!jsonStr) {
-    console.error('Usage: mee-event.cjs adapt-cowork <json>');
-    console.error('Expected: {"file":"name","action":"kept|edited|deleted|undone"}');
-    process.exit(1);
+    fail('input', 'Usage: mee-event.cjs adapt-cowork <json> — expected {"file":"name","action":"kept|edited|deleted|undone"}');
   }
 
   let input;
   try {
     input = JSON.parse(jsonStr);
   } catch (e) {
-    console.error(`Invalid JSON: ${e.message}`);
-    process.exit(1);
+    fail('input', `Invalid JSON: ${e.message}`);
   }
 
   const outcomeMap = {
@@ -694,8 +783,7 @@ function cmdAdaptCowork(args) {
 
   const mapping = outcomeMap[input.action];
   if (!mapping) {
-    console.error(`Unknown action: ${input.action}. Must be: kept, edited, deleted, undone`);
-    process.exit(1);
+    fail('input', `Unknown action: ${input.action}. Must be: kept, edited, deleted, undone`);
   }
 
   const now = new Date().toISOString();
@@ -715,13 +803,12 @@ function cmdAdaptCowork(args) {
   const schema = loadSchema();
   const errors = validateEvent(event, schema);
   if (errors.length > 0) {
-    console.error(`Validation failed:\n  ${errors.join('\n  ')}`);
-    process.exit(1);
+    fail('input', `Validation failed: ${errors.join('; ')}`);
   }
 
   const filePath = eventFilePath(event.timestamp);
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  fs.appendFileSync(filePath, JSON.stringify(event) + '\n');
+  appendOrUnknown(filePath, JSON.stringify(event) + '\n');
   console.log(JSON.stringify({ status: 'ok', id: event.id, outcome: mapping.outcome, confidence: mapping.confidence }));
 }
 
@@ -759,8 +846,7 @@ function resolverScore(pref) {
 function cmdResolve(args) {
   const dim = args[0];
   if (!dim) {
-    console.error('Usage: mee-event.cjs resolve <dimension> [context] [topic]');
-    process.exit(1);
+    fail('input', 'Usage: mee-event.cjs resolve <dimension> [context] [topic]');
   }
 
   const context = args[1] || null;
@@ -796,9 +882,83 @@ function cmdResolve(args) {
   }));
 }
 
-// --- Dispatcher ---
+// --- Subcommand: calibration ---
 
-const [,, command, ...args] = process.argv;
+function validateCalibrationEvent(event, schema) {
+  const def = (schema.definitions || {}).calibration_event;
+  if (!def) return [`schema at ${SCHEMA_PATH} has no calibration_event definition`];
+  const errors = [];
+  for (const field of def.required || []) {
+    if (event[field] === undefined || event[field] === null) {
+      errors.push(`missing required field: ${field}`);
+    }
+  }
+  if (event.id && !/^sig-/.test(event.id)) {
+    errors.push('id must start with "sig-"');
+  }
+  if (event.context && !['chat', 'cowork', 'code'].includes(event.context)) {
+    errors.push(`invalid context: ${event.context}`);
+  }
+  if (event.confidence !== undefined && (event.confidence < 0 || event.confidence > 1)) {
+    errors.push('confidence must be 0-1');
+  }
+  if (event.accuracy_gap !== undefined && typeof event.accuracy_gap !== 'number') {
+    errors.push('accuracy_gap must be a number');
+  }
+  return errors;
+}
+
+/**
+ * Validate + append a calibration event in-process (the STORY-002 writer, reusable
+ * without shelling out). Returns { ok, errors, file } — never throws on a validation
+ * miss and never calls process.exit, so callers (e.g. allocate.cjs outcome) can treat
+ * emission as fire-and-forget. `eventsDir` overrides the default archive dir (tests).
+ */
+function writeCalibrationEvent(event, eventsDir = EVENTS_DIR) {
+  const schema = loadSchema();
+  const errors = validateCalibrationEvent(event, schema);
+  if (errors.length > 0) {
+    const category = errors.some((error) => /^schema /.test(String(error))) ? 'other' : 'input';
+    return { ok: false, errors, category };
+  }
+  const date = String(event.timestamp || '').slice(0, 10);
+  const filePath = path.join(eventsDir, `${date}.jsonl`);
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  const wrote = resultOf(() => appendOrUnknown(filePath, JSON.stringify(event) + '\n'));
+  return wrote.ok ? { ok: true, errors: [], file: filePath } : wrote;
+}
+
+function calibrationFailureCategory(result) {
+  if (result.deliveryUnknown) return 'delivery_unknown';
+  if (result.category) return result.category;
+  const errors = Array.isArray(result.errors) ? result.errors : [];
+  return errors.some((error) => /^schema /.test(String(error))) ? 'other' : 'input';
+}
+
+function cmdCalibration(args) {
+  const jsonStr = args.join(' ');
+  if (!jsonStr) {
+    fail('input', 'Usage: mee-event.cjs calibration <json>');
+  }
+
+  let event;
+  try {
+    event = JSON.parse(jsonStr);
+  } catch (e) {
+    fail('input', `Invalid JSON: ${e.message}`);
+  }
+
+  const res = writeCalibrationEvent(event);
+  if (!res.ok) {
+    if (res.deliveryUnknown) fail('delivery_unknown', res.errors.join('; '));
+    const category = calibrationFailureCategory(res);
+    const message = res.errors.join('; ');
+    fail(category, category === 'input' ? `Validation failed: ${message}` : message);
+  }
+  console.log(JSON.stringify({ status: 'ok', file: path.basename(res.file), id: event.id }));
+}
+
+// --- Dispatcher ---
 
 const commands = {
   write: cmdWrite,
@@ -809,13 +969,16 @@ const commands = {
   intake: cmdIntake,
   sync: cmdSync,
   'adapt-cowork': cmdAdaptCowork,
-  resolve: cmdResolve
+  resolve: cmdResolve,
+  calibration: cmdCalibration
 };
 
-if (!command || !commands[command]) {
-  console.error(`Usage: mee-event.cjs <command> [args]`);
-  console.error(`Commands: ${Object.keys(commands).join(', ')}`);
-  process.exit(1);
-}
+module.exports = { validateCalibrationEvent, writeCalibrationEvent, loadSchema, eventFilePath, EVENTS_DIR, calibrationFailureCategory };
 
-commands[command](args);
+if (require.main === module) {
+  const [,, command, ...args] = process.argv;
+  if (!command || !commands[command]) {
+    fail('input', `Usage: mee-event.cjs <command> [args] — commands: ${Object.keys(commands).join(', ')}`);
+  }
+  exitOnUnknown(() => commands[command](args));
+}

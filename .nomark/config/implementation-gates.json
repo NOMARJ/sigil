@@ -1,0 +1,33 @@
+{
+  "_description": "F-097 starter gate registry — the copy that SHIPS in the method-init bundle as .nomark/config/implementation-gates.json. The mechanism is complete; the project-specific content is not, and deliberately so. Runner + rules: scripts/check-registry.cjs.",
+  "_why_no_scopes": "This ships with `scopes: []`, so `check:changed-scope` resolves to 'no gate scope matched the changed files' and PASSES. That is an honest no-op: a new project has not yet said what governs its code. The alternative was shipping nomark-mono's own scopes, which was measured and rejected — in a fresh install their checks point at scripts the bundle does not contain, and `node --test <glob matching nothing>` exits 0, so the gate reports a PASS having run no test at all. A vacuous pass is worse than an absent gate: it reads as coverage. Add your own scopes below and the gate arms itself.",
+  "_how_to_arm": "Add a scope naming the path families you want governed and the checks that govern them, e.g. {\"id\": \"src\", \"match\": [\"src/**/*.ts\"], \"checks\": [\"project-tests\"]}, and declare `project-tests` in `checks` with the argv your project actually runs (e.g. [\"npm\", \"test\"]). A criterion names a check id and can never carry a command, so this file is the only place a gate's command lives. Ordering within a scope is preserved, so a prerequisite may precede the check that needs it.",
+  "_anti_weakening": "Adding a check arms a gate; it can never disarm one. `optional:` may not wrap `check:` — an optional gate is not a gate. Raising a timeout, widening a match, or deleting a check to turn a red gate green is the anti-gaming failure named in docs/reference/fail-closed-evaluation.md. Fix the work.",
+  "version": "1",
+  "defaults": {
+    "timeout_ms": 120000
+  },
+  "checks": {
+    "gate-registry-valid": {
+      "argv": ["node", "scripts/check-registry.cjs", "validate"],
+      "timeout_ms": 60000,
+      "description": "This registry parses, every scope resolves to a declared check, and no key is silently dropped."
+    },
+    "changed-scope": {
+      "argv": ["node", "scripts/check-registry.cjs", "gate"],
+      "timeout_ms": 900000,
+      "description": "Run every check whose scope matches what this session changed. Named by code.yaml's build stage. With no scopes declared it passes as an honest no-op. A scope may never contain this check — the loader refuses the recursion."
+    },
+    "solution-approved": {
+      "argv": ["node", "scripts/lifecycle-preconditions.cjs", "solution-approved"],
+      "timeout_ms": 30000,
+      "description": "SOLUTION.md marks a Feature approved. The design lifecycle's anchor entry gate."
+    },
+    "no-governance-doc": {
+      "argv": ["node", "scripts/lifecycle-preconditions.cjs", "no-governance-doc"],
+      "timeout_ms": 30000,
+      "description": "No repo-root governance.md yet — the greenfield design path has not already run."
+    }
+  },
+  "scopes": []
+}

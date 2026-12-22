@@ -1,0 +1,168 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NOMARK Runtime Registry",
+  "description": "Schema for the master index of all commands, skills, schemas, and governance documents in the runtime.",
+  "type": "object",
+  "required": [
+    "$meta",
+    "version",
+    "charter_version",
+    "schemas",
+    "commands",
+    "skills",
+    "governance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$meta": {
+      "$ref": "#/definitions/meta_block"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "charter_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "schemas": {
+      "type": "object",
+      "required": ["base_path", "registered"],
+      "additionalProperties": false,
+      "properties": {
+        "base_path": { "type": "string" },
+        "registered": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/schema_entry"
+          }
+        }
+      }
+    },
+    "commands": {
+      "type": "object",
+      "required": ["base_path", "registered"],
+      "additionalProperties": false,
+      "properties": {
+        "base_path": { "type": "string" },
+        "registered": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/command_entry"
+          }
+        }
+      }
+    },
+    "skills": {
+      "type": "object",
+      "required": ["base_path", "registered"],
+      "additionalProperties": false,
+      "properties": {
+        "base_path": { "type": "string" },
+        "registered": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/skill_entry"
+          }
+        }
+      }
+    },
+    "governance": {
+      "type": "object",
+      "required": ["base_path", "registered"],
+      "additionalProperties": false,
+      "properties": {
+        "base_path": { "type": "string" },
+        "registered": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/governance_entry"
+          }
+        }
+      }
+    },
+    "chain_routing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "description": { "type": "string" },
+        "routes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/route"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "meta_block": {
+      "type": "object",
+      "required": ["schema_id", "schema_version", "document_version", "created", "last_modified", "modified_by", "changelog_ref"],
+      "additionalProperties": false,
+      "properties": {
+        "schema_id": { "type": "string" },
+        "schema_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "document_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "created": { "type": "string", "format": "date-time" },
+        "last_modified": { "type": "string", "format": "date-time" },
+        "modified_by": { "type": "string" },
+        "changelog_ref": { "type": ["string", "null"] }
+      }
+    },
+    "schema_entry": {
+      "type": "object",
+      "required": ["id", "file"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "file": { "type": "string" },
+        "version": { "type": "string" }
+      }
+    },
+    "command_entry": {
+      "type": "object",
+      "required": ["id", "file", "namespace"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "file": { "type": "string" },
+        "namespace": { "type": "string" }
+      }
+    },
+    "skill_entry": {
+      "type": "object",
+      "required": ["id", "file", "domain"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "file": { "type": "string" },
+        "domain": { "type": "string" }
+      }
+    },
+    "governance_entry": {
+      "type": "object",
+      "required": ["id", "file", "schema"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "file": { "type": "string" },
+        "schema": { "type": "string" },
+        "replaces": { "type": "string" }
+      }
+    },
+    "route": {
+      "type": "object",
+      "required": ["name", "steps"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "steps": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "description": { "type": "string" }
+      }
+    }
+  }
+}

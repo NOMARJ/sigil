@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://nomark.au/schemas/wave-status.json",
+  "title": "Wave heartbeat status record",
+  "description": "One-line status record emitted by a /wave child session (F-058). The parent's Context Firewall allows reading this file; never the child transcript.",
+  "type": "object",
+  "required": ["ts", "run_id", "unit_id", "type", "phase", "cost_usd", "last_action_summary"],
+  "additionalProperties": false,
+  "properties": {
+    "ts": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 timestamp"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "unit_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {
+      "type": "string",
+      "enum": ["feature", "bugfix"]
+    },
+    "phase": {
+      "type": "string",
+      "enum": ["intake", "decompose", "build", "verify", "blocked", "done"]
+    },
+    "cost_usd": {
+      "type": "number",
+      "minimum": 0
+    },
+    "last_action_summary": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "exit_code": {
+      "type": "integer"
+    }
+  }
+}

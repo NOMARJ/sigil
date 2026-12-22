@@ -28,7 +28,13 @@ const MARKER_END = "# END NOMARK telemetry ignore";
 
 // Canonical list. Edit here; next sync propagates to every project.
 const TELEMETRY_PATHS = [
+  ".nomark/graph.json",
+  ".nomark/index.json",
   ".nomark/metrics/trust/events/",
+  // memory-provenance-session-start quarantines an unverifiable ledger by MOVING
+  // it under here, and mcp-response-guard writes raw tool output here. Without
+  // this entry either re-enters the repo as an untracked file on every session.
+  ".nomark/quarantine/",
   ".nomark/metrics/trust/graph.json",
   ".nomark/metrics/trust/ledger.jsonl",
   ".nomark/metrics/trust/pending-audit.json",
@@ -37,8 +43,29 @@ const TELEMETRY_PATHS = [
   ".nomark/metrics/trust/score.json",
   ".nomark/metrics/drift.json",
   ".nomark/metrics/costs.jsonl",
+  ".nomark/metrics/allocations.jsonl",
   ".nomark/metrics/relay-log.jsonl",
+  ".nomark/metrics/flow/",
+  ".nomark/metrics/bands-log.jsonl",
+  ".nomark/metrics/session-ingest.jsonl",
+  ".nomark/metrics/canvas-adoption.jsonl",
+  ".nomark/metrics/canvas-stale.jsonl",
+  ".nomark/metrics/skill-usage.jsonl",
+  ".nomark/metrics/gate/",
+  ".nomark/metrics/harness-sim/",
+  ".nomark/graph.json.bak-*",
+  ".nomark/locks/",
+  ".nomark/peers/",
   ".nomark/observations/",
+  ".nomark/sessions/",
+  ".nomark/kitt/",
+  // toolsmith (F-101): per-session registry, run ledgers and the digest index are
+  // session telemetry; promoted/ is tracked so a promotion survives a fresh clone
+  ".nomark/toolsmith/registry/",
+  ".nomark/toolsmith/runs/",
+  ".nomark/toolsmith/index.json",
+  ".nomark/outcomes/",
+  ".nomark/receipts/",
   "tasks/instincts/pending/",
   "tasks/instincts/index.json",
 ];
@@ -72,7 +99,20 @@ function ensureBlock() {
   }
 
   if (contents.includes(MARKER_BEGIN)) {
-    return { action: "present", existed };
+    // Reconcile: canonical-list edits must propagate into an existing block,
+    // or "Edit here; next sync propagates" is a lie and the block drifts.
+    const begin = contents.indexOf(MARKER_BEGIN);
+    const end = contents.indexOf(MARKER_END, begin);
+    if (end === -1) {
+      return { action: "present", existed };
+    }
+    const current = contents.slice(begin, end + MARKER_END.length);
+    const canonical = buildBlock();
+    if (current === canonical) {
+      return { action: "present", existed };
+    }
+    fs.writeFileSync(GITIGNORE, contents.slice(0, begin) + canonical + contents.slice(end + MARKER_END.length));
+    return { action: "updated", existed };
   }
 
   const sep = contents.length && !contents.endsWith("\n") ? "\n\n" : contents.length ? "\n" : "";

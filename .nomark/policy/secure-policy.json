@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "match": "Read(*/.env)",
+      "verdict": "deny",
+      "reason": "Local secrets file. Read .env.example for the variable names instead."
+    },
+    {
+      "match": "Read(*/.env.local)",
+      "verdict": "deny",
+      "reason": "Local secrets file. Read .env.example for the variable names instead."
+    },
+    {
+      "match": "Read(*/.env.prod*)",
+      "verdict": "deny",
+      "reason": "Production secrets file. Read .env.example for the variable names instead."
+    },
+    {
+      "match": "Bash(*--no-verify*)",
+      "verdict": "deny",
+      "reason": "Git hooks are never bypassed. Fix what the hook reports."
+    },
+    {
+      "match": "Bash(*npm publish*)",
+      "verdict": "deny",
+      "reason": "Publishing Sigil to npm is an owner action, done by the release workflow."
+    },
+    {
+      "match": "Bash(*cargo publish*)",
+      "verdict": "deny",
+      "reason": "Publishing the Sigil CLI to crates.io is an owner action, done by the release workflow."
+    },
+    {
+      "match": "Bash(*twine upload*)",
+      "verdict": "deny",
+      "reason": "Publishing Sigil to PyPI is an owner action, done by the release workflow."
+    },
+    {
+      "match": "Bash(*gh release create*)",
+      "verdict": "deny",
+      "reason": "Cutting a public Sigil release is an owner action."
+    },
+    {
+      "match": "Bash(*az keyvault secret show*)",
+      "verdict": "deny",
+      "reason": "Key Vault secret values stay out of agent sessions."
+    },
+    {
+      "match": "Bash(*az keyvault secret download*)",
+      "verdict": "deny",
+      "reason": "Key Vault secret values stay out of agent sessions."
+    },
+    {
+      "match": "Bash(*az group delete*)",
+      "verdict": "deny",
+      "reason": "Deleting an Azure resource group is an owner action."
+    },
+    {
+      "match": "Bash(*az containerapp delete*)",
+      "verdict": "deny",
+      "reason": "Deleting a Sigil Container App is an owner action."
+    },
+    {
+      "match": "Bash(*az sql db delete*)",
+      "verdict": "deny",
+      "reason": "Deleting the Sigil database is an owner action."
+    },
+    {
+      "match": "Bash(*az sql server delete*)",
+      "verdict": "deny",
+      "reason": "Deleting the Sigil SQL server is an owner action."
+    },
+    {
+      "match": "mcp__claude_ai_Supabase__apply_migration",
+      "verdict": "deny",
+      "reason": "Sigil runs on MSSQL, not Supabase (CLAUDE.md)."
+    },
+    {
+      "match": "mcp__claude_ai_Supabase__execute_sql",
+      "verdict": "deny",
+      "reason": "Sigil runs on MSSQL, not Supabase (CLAUDE.md)."
+    }
+  ]
+}

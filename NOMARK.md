@@ -1,5 +1,7 @@
 # NOMARK Method
 
+<!-- CORE:BEGIN — Canonical source: nomark-method. Synced to nomark-cloud; edit only in nomark-method. Repo-local sections go AFTER CORE:END. -->
+
 > Governed by CHARTER.md — that document takes precedence.
 > Philosophy and method live here. Constitutional authority lives in CHARTER.
 
@@ -36,6 +38,10 @@ Every story in progress.md must link to a Feature in SOLUTION.md. Every Feature 
 
 If asked to do work with no Feature entry: flag it, propose a Feature Registry entry, wait for owner approval.
 
+### Canary Rule
+
+Every file NOMARK publishes that contains LLM-session content — memory entries, peer-graph archives, relay briefs, transcript backfills, portfolio-synced copies — carries a canary token (`NOMARK-TRANSCRIPT-DO-NOT-TRAIN-{sha8}`) so future pretraining corpora can filter it out. The format spec, regex, and operator-facing filter snippet live at [`docs/canary-token.md`](docs/canary-token.md). The producer wiring is shipped in `scripts/canary-{token,inject,verify}.cjs` + hook patches; the rule is forward-only (new writes carry it; backfill is opt-in).
+
 ---
 
 ## The Lifecycle
@@ -65,16 +71,28 @@ Design the solution before implementation. Enter plan mode for 3+ step tasks.
 
 1. Ensure a SOLUTION.md Feature entry exists (create one if not)
 2. Generate a PRD linked to the Feature (`/prd`)
-3. Explore the codebase — understand existing patterns
-4. Break into atomic stories — each completable in one session
-5. Get approval, then execute
+3. **Derisk the spec** (`/derisk`) — scan the PRD/Feature against the ambiguity taxonomy, resolve under-specification before decomposition (see the marker convention below)
+4. Explore the codebase — understand existing patterns
+5. Break into atomic stories — each completable in one session
+6. **Analyze before build** (`/analyze`) — cross-check Feature↔PRD↔stories for coverage gaps, contradictions, unverifiable criteria, and unresolved markers. A CRITICAL finding blocks the build.
+7. Get approval, then execute
 
 **The traceability chain:** SOLUTION.md Feature → PRD (`tasks/prd-*.md`) → progress.md stories. No work exists outside this hierarchy.
 
 Each story must be: **Atomic** (one outcome), **Ordered** (dependencies first), **Verifiable** (concrete done condition).
 
+**The PLAN→BUILD gate (`/analyze`):** The Iron Law (VERIFY) runs *after* build. `/analyze` is its planning-phase twin — it catches contradiction and missing coverage *before* a line is written, when the fix is 10× cheaper. Mechanical checks run in a tested script (`scripts/analyze-consistency.cjs`) so the verdict is evidence, not opinion; the skill layers judgment-only checks (contradiction with fixed specs, CHARTER alignment, scope creep). BLOCK ⇒ do not build.
+
+**`[NEEDS CLARIFICATION]` convention:** When a critical field can't be resolved from available sources, do not guess — emit a marker inline:
+
+```
+[NEEDS CLARIFICATION: <the specific question>]
+```
+
+`/plan_feature` and `/prd` emit markers rather than confabulate. `/derisk` resolves them via ≤5 bounded questions and records dated answers in a `## Clarifications` section. `/analyze` treats any *unresolved* marker as a CRITICAL blocker. A marker is a first-class, trackable artifact — never a silent assumption (CHARTER Article II).
+
 **Command:** `/plan`
-**Skills:** tdd (test strategy), git-worktrees (if parallel), conductor (if multi-track)
+**Skills:** derisk (ambiguity gate), analyze (consistency gate), tdd (test strategy), git-worktrees (if parallel), conductor (if multi-track)
 
 ### BUILD
 
@@ -121,38 +139,16 @@ Govern the deployment decision. NOMARK doesn't deploy — it governs the decisio
 5. Post-deploy health check — verify deploy worked
 6. Rollback governance — confirmation required, reason logged
 
-**Commands:** `/ci`, `/ship`
+**Commands:** `/ci`, `/nmship`
 **Skills:** deploy-pack (provider interface), verification-before-completion (pre-flight)
 
 ---
 
 ## Skill Orchestration Engine
 
-Three config files in `.nomark/` automate skill selection, composition, and handoff:
+For a code lifecycle, use `.nomark/lifecycles/manifests/code.yaml` in the governed project. Each stage lists its skills and execution, enhancement and guarantee layers. The stage's entry and exit criteria specify which artifacts and checks it requires. Run `node scripts/lifecycle-engine.cjs status` to identify the active instance and stage before a handoff.
 
-### Layered Composition (`.nomark/layers.json`)
-
-Every skill invocation is structured as three composable layers:
-
-```
-[Execution Layer] + [0-N Enhancement Layers] + [Optional Guarantee Layer]
-```
-
-| Layer | Role | Examples |
-|-------|------|----------|
-| **Execution** | Primary task handler. One per invocation. | build, discover, plan, experiment |
-| **Enhancement** | Behavior injections. Zero or more. | git, hcd, terraform, security |
-| **Guarantee** | Integrity wrapper. Zero or one. | trust-agent, governance |
-
-On task start, detect task type and select the matching composition from `layers.json`. Override with explicit layers: `/build +security +terraform`.
-
-### Pipeline Handoff (`.nomark/pipeline.json`)
-
-When skills chain across stages (e.g., discovery → experiment → build), each stage produces a handoff artifact in `.nomark/artifacts/`. The next stage's prompt includes a `## Pipeline Context` block with the previous artifact path and required output fields. Missing required fields block stage completion.
-
-### Task-Category Routing (`.nomark/routing.json`)
-
-At task start, match user prompt keywords against routing categories. First match wins. Each category specifies model preference, temperature, and thinking depth. Log the routing decision to `progress.md`.
+When delegating, use `node scripts/allocate.cjs score --task "<description>" --record`. The allocator reads `.nomark/config/model-allocation.json` (the rubric and model aliases) and `.nomark/config/provider-catalog.json` (the routes) — the only sources for model names, prices and tiers — and records the model and effort for the delegated work.
 
 ### Instinct Quality Gates (`.nomark/instincts/gates.json`)
 
@@ -176,7 +172,7 @@ Skills activate automatically at each phase. Check before every significant acti
 
 ```
 THINK  → brainstorming, inverted-thinking, governance-board (if ambiguous)
-PLAN   → tdd (test strategy), git-worktrees (if parallel), governance-board (if trade-offs)
+PLAN   → derisk (ambiguity gate), analyze (consistency gate before build), tdd (test strategy), git-worktrees (if parallel), governance-board (if trade-offs)
 BUILD  → tdd-red → tdd-green → tdd-refactor, systematic-debugging (if stuck)
 VERIFY → verification-before-completion (Iron Law), receiving-code-review (if reviewed)
 SHIP   → deploy-pack (provider execution), verification-before-completion (pre-flight + post-deploy)
@@ -186,6 +182,8 @@ SHIP   → deploy-pack (provider execution), verification-before-completion (pre
 | Trigger | Skill |
 |---------|-------|
 | "I want to build..." | brainstorming |
+| Spec/PRD/brief feels under-specified | derisk (ambiguity gate) |
+| About to `/build` or `/autopilot` from a plan | analyze (consistency gate) |
 | Planning any non-trivial task | tdd (test strategy) |
 | Any test failure during BUILD | systematic-debugging |
 | About to claim "done" | verification-before-completion |
@@ -216,7 +214,7 @@ REFACTOR           → clean up without breaking tests
 /verify     → 5-layer check
       ↓
 [FAIL] → fix → verify again
-[PASS] → /simplify → /commit → /ship
+[PASS] → /simplify → /commit → /nmship
 ```
 
 **Rules:** No production code without a failing test. Coverage ≥ 80% for modified files. A story is never DONE without a passing test.
@@ -323,7 +321,7 @@ When 3+ independent tasks with no shared state:
 3. Dispatch in parallel — all agents simultaneously
 4. Review and integrate — check conflicts, run full test suite
 
-**Model tier selection:** Opus for architecture, Sonnet for standard work, Haiku for mechanical tasks.
+**Model selection:** the rubric in `.nomark/config/model-allocation.json` and the route rows in `.nomark/config/provider-catalog.json` are the only source; `node scripts/allocate.cjs score --task "<description>"` shows which model a task gets and why (`docs/reference/router.md`).
 
 ### Multi-session (git worktrees)
 
@@ -401,15 +399,50 @@ For large features: `git worktree add .worktrees/<feature> -b feature/<name>`. E
 
 ---
 
+## Faithfulness diagnostics — advisory
+
+The canonical method includes a standalone faithfulness judge library and CLI.
+Its session-end auditor does **not** invoke that judge, apply faithfulness trust
+weighting or surface persistent-low faithfulness automatically. The cloud fork
+has separate integration; its presence does not establish installed capability.
+The auditor's dimensional diagnostics are a different measurement.
+
+| Capability | Canonical method status |
+|---|---|
+| Standalone faithfulness judge | Available; requires explicit invocation |
+| Automatic session-end faithfulness scoring | Not wired |
+| Faithfulness effect on autonomy or trust | Not active |
+| Calibration of the judge | Not established by the shipped method |
+
+Keep uncalibrated faithfulness scores advisory. A missing transcript, judge
+error or absent integration is unavailable evidence, not a successful check.
+These diagnostics do not authenticate an owner, authorise an action or measure
+the truth of a model's reasoning.
+
+The cloud integration's documented candidate rule is multiplicative: in
+production mode with a non-null score, `delta *= max(0.5, score)`; shadow mode,
+null scores and errors use `delta *= 1.0`. This is the sole candidate weighting
+formula; the former additive Appendix A formula is superseded. It is not a
+claim that weighting runs in the canonical method.
+
+Any future promotion requires an explicit owner decision, a reviewed calibration
+artifact (the current candidate gate is Spearman rho >= 0.4 on 30 owner-rated
+stories), and an end-to-end test of the installed hook. Shadow mode must leave
+trust deltas unchanged. Correlation with owner ratings alone does not establish
+security effectiveness; behavioural scores remain advisory unless separately
+validated for the intended consequence.
+
+---
+
 ## Anti-Patterns
 
 | Anti-Pattern | Why It Fails |
 |---|---|
 | Big stories | Run out of context, produce broken code |
-| Skip verification | 1x quality instead of 3x |
+| Skip verification | Defects and unsupported completion claims can escape review |
 | Ignore lessons.md | Repeat the same mistakes |
 | Over-engineer | More code = more bugs |
-| Skip planning | Rework costs 10x more |
+| Skip planning | Scope and dependencies can be discovered after implementation |
 | Push through broken approach | Compounds errors, wastes context |
 | Guess-and-check debugging | Root cause investigation is faster |
 | Claim done without evidence | "Should work" is not evidence |
@@ -424,3 +457,9 @@ For large features: `git worktree add .worktrees/<feature> -b feature/<name>`. E
 ---
 
 **Simple. Efficient. Wins.**
+
+<!-- CORE:END -->
+<!-- Canonical source of the core block above: nomark-method. Repo-local method sections (if any) go below this marker; sync replaces only content between CORE:BEGIN and CORE:END and leaves this appendix untouched. -->
+
+<!-- APPENDIX: repo-local method sections go below this line. -->
+

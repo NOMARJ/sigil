@@ -1,0 +1,192 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NOMARK Agent Configuration",
+  "description": "Schema for agent behaviour configuration. Replaces CLAUDE.md.",
+  "type": "object",
+  "required": [
+    "$meta",
+    "document_id",
+    "version",
+    "identity",
+    "session_start",
+    "code_style",
+    "forbidden_actions",
+    "integrity_rules",
+    "verification_protocol",
+    "loop_detection",
+    "commands"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$meta": {
+      "$ref": "#/definitions/meta_block"
+    },
+    "document_id": {
+      "type": "string",
+      "const": "agent-config"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "identity": {
+      "type": "object",
+      "required": ["governed_by", "hierarchy"],
+      "additionalProperties": false,
+      "properties": {
+        "governed_by": {
+          "type": "string",
+          "description": "Reference to the governing charter"
+        },
+        "hierarchy": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Document precedence order, highest first"
+        }
+      }
+    },
+    "session_start": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Ordered steps an agent must follow at session start"
+    },
+    "code_style": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Code style rules"
+    },
+    "forbidden_actions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Actions the agent must never take"
+    },
+    "integrity_rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/integrity_rule"
+      },
+      "description": "Rules derived from CHARTER Article II"
+    },
+    "verification_protocol": {
+      "type": "object",
+      "required": ["steps"],
+      "additionalProperties": false,
+      "properties": {
+        "steps": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Ordered verification steps before claiming DONE"
+        }
+      }
+    },
+    "auto_clear_protocol": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "trigger_at": { "type": "string", "description": "When to trigger auto-clear" },
+        "steps": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "red_flags": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "loop_detection": {
+      "type": "object",
+      "required": ["conditions", "action"],
+      "additionalProperties": false,
+      "properties": {
+        "conditions": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "action": {
+          "type": "string",
+          "description": "What to do when loop detected"
+        }
+      }
+    },
+    "story_decomposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "atomic_criteria": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "story_format": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Required fields in a story definition"
+        },
+        "progress_rules": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/command_ref"
+      },
+      "description": "Available commands with brief descriptions"
+    },
+    "hooks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/hook_ref"
+      },
+      "description": "Passive hooks that fire automatically"
+    }
+  },
+  "definitions": {
+    "meta_block": {
+      "type": "object",
+      "required": ["schema_id", "schema_version", "document_version", "created", "last_modified", "modified_by", "changelog_ref"],
+      "additionalProperties": false,
+      "properties": {
+        "schema_id": { "type": "string" },
+        "schema_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "document_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "created": { "type": "string", "format": "date-time" },
+        "last_modified": { "type": "string", "format": "date-time" },
+        "modified_by": { "type": "string" },
+        "changelog_ref": { "type": ["string", "null"] }
+      }
+    },
+    "integrity_rule": {
+      "type": "object",
+      "required": ["id", "name", "rule"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "rule": { "type": "string" }
+      }
+    },
+    "command_ref": {
+      "type": "object",
+      "required": ["name", "action"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "action": { "type": "string" },
+        "command_id": { "type": "string" }
+      }
+    },
+    "hook_ref": {
+      "type": "object",
+      "required": ["name", "trigger", "action"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "trigger": { "type": "string" },
+        "action": { "type": "string" }
+      }
+    }
+  }
+}

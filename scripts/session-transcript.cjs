@@ -5,6 +5,40 @@ const fs = require('fs');
 const path = require('path');
 
 const PROJECT_DIR = process.env.CLAUDE_PROJECT_DIR || process.cwd();
+
+// F-073 SEC-US-003 — secrets egress redaction at the transcript write boundary.
+// Defensive load, fail-open redaction: a redaction fault must never block the
+// transcript append.
+let _secure;
+let _secureTried = false;
+function loadSecure() {
+  if (_secureTried) return _secure;
+  _secureTried = true;
+  try {
+    _secure = require('../../../../secure/src/redact/index.ts');
+  } catch {
+    _secure = null;
+  }
+  return _secure;
+}
+
+// F-074 SEC-US-011 — DLP classification at the same transcript write boundary
+// as the P1 secrets redaction above. Loading is defensive and enforcement is
+// fail-open, loud: a DLP fault or even a block verdict must never block the
+// transcript append; it is logged instead (see dlp/scan/boundary.ts).
+let _secureDlp;
+let _secureDlpTried = false;
+function loadSecureDlp() {
+  if (_secureDlpTried) return _secureDlp;
+  _secureDlpTried = true;
+  try {
+    _secureDlp = require('../../../../secure/src/dlp/scan/index.ts');
+  } catch {
+    _secureDlp = null;
+  }
+  return _secureDlp;
+}
+
 const SESSIONS_DIR = path.join(PROJECT_DIR, '.nomark', 'sessions');
 const BACKFILL_DIR = path.join(SESSIONS_DIR, 'backfill');
 const INDEX_PATH = path.join(SESSIONS_DIR, 'INDEX.md');
@@ -57,7 +91,19 @@ function appendLine(filePath, lineObj) {
     process.stderr.write(`transcript validation: ${errors.join(', ')}\n`);
     return false;
   }
-  fs.appendFileSync(filePath, JSON.stringify(lineObj) + '\n');
+  let serialized = JSON.stringify(lineObj);
+  const secure = loadSecure();
+  if (secure) {
+    // Scrub secret material from the record before it persists; emit a
+    // content-free audit event. Fail-open — never blocks the append.
+    serialized = secure.redactForBoundary(serialized, 'transcript', { projectDir: PROJECT_DIR }).text;
+  }
+  const secureDlp = loadSecureDlp();
+  if (secureDlp) {
+    // DLP classification at the same boundary; fail-open, loud (see loader above).
+    serialized = secureDlp.dlpForBoundary(serialized, 'transcript', { projectDir: PROJECT_DIR }).output;
+  }
+  fs.appendFileSync(filePath, serialized + '\n');
   return true;
 }
 
@@ -161,6 +207,16 @@ function searchBackfills(query) {
   return results;
 }
 
+// "- [id](href) — <parts>: <topics>", dropping segments that are absent.
+// A session with no features/scope/topics would otherwise render "—  : ",
+// whose trailing space trips `git diff --check`.
+function indexEntry(id, href, parts, topics) {
+  const left = parts.map((v) => String(v || '').trim()).filter(Boolean).join(' ');
+  const right = String(topics || '').trim();
+  const detail = left && right ? `${left}: ${right}` : left || right;
+  return detail ? `- [${id}](${href}) — ${detail}` : `- [${id}](${href})`;
+}
+
 function updateIndex() {
   ensureDir(SESSIONS_DIR);
   const transcripts = listTranscripts();
@@ -173,7 +229,7 @@ function updateIndex() {
     const features = meta && meta.features ? meta.features.join(', ') : '';
     const scope = meta && meta.scope ? meta.scope : '';
     const topics = meta && meta.topics ? meta.topics.join(', ') : '';
-    lines.push(`- [${id}](${file}) — ${features} ${scope}: ${topics}`);
+    lines.push(indexEntry(id, file, [features, scope], topics));
   }
 
   if (fs.existsSync(BACKFILL_DIR)) {
@@ -185,7 +241,7 @@ function updateIndex() {
         const features = data.features ? data.features.join(', ') : '';
         const scope = data.scope || '';
         const topics = data.topics ? data.topics.join(', ') : '';
-        lines.push(`- [${id}](backfill/${file}) — [backfill] ${features} ${scope}: ${topics}`);
+        lines.push(indexEntry(id, `backfill/${file}`, ['[backfill]', features, scope], topics));
       } catch { /* skip */ }
     }
   }
@@ -215,6 +271,7 @@ module.exports = {
   listTranscripts,
   searchTranscripts,
   searchBackfills,
+  indexEntry,
   updateIndex,
 };
 

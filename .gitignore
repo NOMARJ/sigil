@@ -112,3 +112,15 @@ tasks/instincts/index.json
 # chains/ — NOMARK Chains subsystem, kept out of this repo for now (owner, 2026-06-12).
 # Contains binaries (brand PDFs) and runtime artifact dirs; revisit before adding.
 /chains/
+
+# Nomark Method — local telemetry & learning state
+.nomark/runtime/
+.nomark/memory/
+.nomark/metrics/
+.nomark/sessions/
+.nomark/observations/
+.nomark/peers/
+.nomark/briefs/
+.nomark/mcp-health.json
+tasks/instincts/pending/
+tasks/instincts/index.json

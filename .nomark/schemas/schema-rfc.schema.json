@@ -1,0 +1,140 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NOMARK Schema RFC",
+  "description": "Schema for schema change proposals (RFCs). Every schema change must go through this process.",
+  "type": "object",
+  "required": [
+    "$meta",
+    "rfc_id",
+    "status",
+    "schema_id",
+    "current_version",
+    "proposed_version",
+    "change_type",
+    "proposed_by",
+    "source_trigger",
+    "description",
+    "proposed_diff",
+    "impact_analysis"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$meta": {
+      "$ref": "#/definitions/meta_block"
+    },
+    "rfc_id": {
+      "type": "string",
+      "pattern": "^rfc-[a-z0-9-]+-\\d+$",
+      "description": "e.g. rfc-charter-1"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["proposed", "under_review", "approved", "applied", "rejected"]
+    },
+    "schema_id": {
+      "type": "string",
+      "description": "Which schema this proposes to change"
+    },
+    "current_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "proposed_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "change_type": {
+      "type": "string",
+      "enum": ["major", "minor", "patch"]
+    },
+    "proposed_by": {
+      "type": "string"
+    },
+    "source_trigger": {
+      "type": "string",
+      "description": "What event triggered this RFC"
+    },
+    "description": {
+      "type": "string",
+      "description": "What the change is and why"
+    },
+    "proposed_diff": {
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {
+        "additions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "New fields or values to add"
+        },
+        "removals": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Fields or values to remove (major only)"
+        },
+        "modifications": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Fields changing type, constraints, or description"
+        }
+      }
+    },
+    "impact_analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "files_affected": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "commands_affected": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "skills_affected": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "backward_compatible": {
+          "type": "boolean"
+        }
+      }
+    },
+    "governance_board_review": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "buffett": { "type": ["string", "null"] },
+        "jobs": { "type": ["string", "null"] },
+        "munger": { "type": ["string", "null"] },
+        "torvalds": { "type": ["string", "null"] },
+        "reece": { "type": ["string", "null"] }
+      }
+    },
+    "resolution": {
+      "type": ["object", "null"],
+      "properties": {
+        "verdict": { "type": "string", "enum": ["approved", "rejected"] },
+        "rationale": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "definitions": {
+    "meta_block": {
+      "type": "object",
+      "required": ["schema_id", "schema_version", "document_version", "created", "last_modified", "modified_by", "changelog_ref"],
+      "additionalProperties": false,
+      "properties": {
+        "schema_id": { "type": "string" },
+        "schema_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "document_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "created": { "type": "string", "format": "date-time" },
+        "last_modified": { "type": "string", "format": "date-time" },
+        "modified_by": { "type": "string" },
+        "changelog_ref": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

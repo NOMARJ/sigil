@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "continuation-brief.json",
+  "title": "Continuation Brief",
+  "description": "Extends the work-brief schema with relay metadata for session self-continuation at context boundaries.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "created_at",
+    "created_by",
+    "source",
+    "target",
+    "intent",
+    "type",
+    "priority",
+    "acceptance_criteria",
+    "context",
+    "governance",
+    "status",
+    "relay",
+    "resume"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^BRF-\\d{4}-\\d{2}-\\d{2}-.+$",
+      "description": "Brief ID: BRF-{YYYY-MM-DD}-{slug}"
+    },
+    "version": {
+      "type": "string",
+      "const": "2.0",
+      "description": "Schema version. 2.0 = continuation brief (extends 1.0 work-brief)"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "created_by": {
+      "type": "string",
+      "description": "Session ID of the parent session that created this brief"
+    },
+    "source": {
+      "type": "object",
+      "required": ["repo", "session", "trigger"],
+      "properties": {
+        "repo": { "type": "string" },
+        "session": { "type": "string" },
+        "trigger": {
+          "type": "string",
+          "const": "context-boundary",
+          "description": "Continuation briefs are always triggered by context boundary detection"
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "required": ["repo", "capability"],
+      "properties": {
+        "repo": { "type": "string" },
+        "capability": { "type": "string" }
+      }
+    },
+    "intent": {
+      "type": "string",
+      "description": "One-sentence description: continue {feature} from {story}"
+    },
+    "type": {
+      "type": "string",
+      "const": "continuation",
+      "description": "Continuation briefs are always type 'continuation'"
+    },
+    "priority": {
+      "type": "string",
+      "enum": ["urgent", "normal", "low"]
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["criterion", "verification"],
+        "properties": {
+          "criterion": { "type": "string" },
+          "verification": { "type": "string" }
+        }
+      },
+      "description": "Original PRD acceptance criteria carried forward for verification anchoring"
+    },
+    "context": {
+      "type": "object",
+      "required": ["feature_ref", "prd_path"],
+      "properties": {
+        "linear_id": { "type": ["string", "null"] },
+        "feature_ref": { "type": "string", "pattern": "^F-\\d{3}$" },
+        "prd_path": { "type": "string" },
+        "related_commits": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "related_briefs": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "notes": { "type": "string" }
+      }
+    },
+    "governance": {
+      "type": "object",
+      "required": ["max_scope", "requires_approval", "charter_constraints"],
+      "properties": {
+        "max_scope": { "type": "string" },
+        "requires_approval": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "charter_constraints": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": ["pending", "claimed", "completed", "blocked"]
+    },
+    "claimed_by": { "type": ["string", "null"] },
+    "claimed_at": { "type": ["string", "null"], "format": "date-time" },
+    "completed_at": { "type": ["string", "null"], "format": "date-time" },
+    "completion_ref": { "type": ["string", "null"] },
+
+    "relay": {
+      "type": "object",
+      "required": ["depth", "max_depth", "parent_session", "required_capabilities", "preferred_mechanism", "reason"],
+      "properties": {
+        "depth": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many relay hops deep this continuation is. First relay = 1."
+        },
+        "max_depth": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum relay depth allowed. Configurable per trust level."
+        },
+        "parent_session": {
+          "type": "string",
+          "description": "Session ID of the immediate parent that created this brief"
+        },
+        "chain": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["session_id", "stories_completed", "trust_score"],
+            "properties": {
+              "session_id": { "type": "string" },
+              "stories_completed": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "trust_score": { "type": "number" },
+              "started_at": { "type": "string", "format": "date-time" },
+              "ended_at": { "type": "string", "format": "date-time" }
+            }
+          },
+          "description": "Full relay chain history for storm detection and audit"
+        },
+        "required_capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "examples": ["filesystem", "git", "mcp:slack", "mcp:linear", "cloud-cli:azure", "local-toolchain:node", "interactive-approval", "docker"]
+          },
+          "description": "Capabilities the remaining stories need. Determines spawn mechanism."
+        },
+        "preferred_mechanism": {
+          "type": "string",
+          "enum": ["cli_spawn", "remote_trigger", "compact_and_finish"],
+          "description": "Chosen spawn mechanism based on capability analysis"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why this mechanism was chosen (logged for audit)"
+        },
+        "fallback": {
+          "type": "string",
+          "enum": ["cli_spawn", "remote_trigger", "brief_and_notify"],
+          "description": "Fallback if preferred mechanism fails"
+        },
+        "trust_at_relay": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "Trust score at the moment of relay decision"
+        },
+        "enforcer_verdict": {
+          "type": ["string", "null"],
+          "enum": ["approved", "flagged", "rejected", null],
+          "description": "Enforcer checkpoint result. Null if not yet evaluated."
+        },
+        "enforcer_notes": {
+          "type": ["string", "null"],
+          "description": "Enforcer reasoning if flagged or rejected"
+        }
+      }
+    },
+
+    "resume": {
+      "type": "object",
+      "required": ["remaining_stories", "in_progress_story", "file_hashes"],
+      "properties": {
+        "remaining_stories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "title", "status", "scope"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^US-\\d{3}$" },
+              "title": { "type": "string" },
+              "status": { "type": "string", "enum": ["TODO", "IN PROGRESS", "BLOCKED"] },
+              "scope": { "type": "string", "enum": ["trivial", "moderate", "complex"] },
+              "linear_id": { "type": ["string", "null"] },
+              "dependencies": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            }
+          },
+          "description": "All stories not yet DONE, in dependency order"
+        },
+        "in_progress_story": {
+          "type": ["object", "null"],
+          "properties": {
+            "id": { "type": "string" },
+            "current_state": {
+              "type": "string",
+              "description": "Exact resume point: file, line, what was being done"
+            },
+            "phase": {
+              "type": "string",
+              "enum": ["red", "green", "refactor", "verify"],
+              "description": "TDD phase the story was in when relay triggered"
+            },
+            "files_modified": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "last_test_output": {
+              "type": ["string", "null"],
+              "description": "Last test run result before relay (truncated to 2000 chars)"
+            }
+          },
+          "description": "The story that was active when context boundary hit. Null if between stories."
+        },
+        "file_hashes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "description": "SHA-256 hash of file content at relay time"
+          },
+          "description": "Hash map of files being edited. Keys are file paths, values are hashes. Used for stale detection."
+        },
+        "progress_md_snapshot": {
+          "type": "string",
+          "description": "Path to the progress.md state at relay time (for diff on resume)"
+        }
+      }
+    }
+  }
+}

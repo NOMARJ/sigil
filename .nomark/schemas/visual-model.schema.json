@@ -1,0 +1,166 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NOMARK Visual Model",
+  "description": "Canonical, render-agnostic model for visual plan/recap artifacts. JSON is the source of truth: the agent authors and patches this model mechanically, the audit layer tracks it, and deterministic renderers project it onto surfaces (GitHub PR markdown+mermaid, Linear document, repo file). Wireframe blocks are intentionally NOT part of this schema — they are produced only by the separate /wireframe skill, since they are heavy token use.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "title", "blocks"],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": ["recap", "plan"],
+      "description": "recap = changes already made (diff-derived). plan = proposed changes (approval gate)."
+    },
+    "title": { "type": "string", "minLength": 1 },
+    "summary": { "type": "string" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "ref"],
+      "properties": {
+        "type": { "type": "string", "enum": ["pr", "branch", "commit", "worktree"] },
+        "ref": { "type": "string" }
+      }
+    },
+    "surfaces": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["github-pr", "linear", "file"] },
+      "default": ["github-pr"]
+    },
+    "blocks": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/block" }
+    }
+  },
+  "definitions": {
+    "change": {
+      "type": "string",
+      "enum": ["added", "removed", "modified", "unchanged"]
+    },
+    "block": {
+      "type": "object",
+      "required": ["type"],
+      "properties": { "type": { "type": "string" } },
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "narrative" },
+            "text": { "type": "string" }
+          },
+          "required": ["type", "text"]
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "status" },
+            "level": { "type": "string", "enum": ["green", "yellow", "red"] },
+            "label": { "type": "string" }
+          },
+          "required": ["type", "level", "label"]
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "diagram" },
+            "engine": { "type": "string", "enum": ["mermaid"] },
+            "code": { "type": "string" },
+            "caption": { "type": "string" }
+          },
+          "required": ["type", "engine", "code"]
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "data-model" },
+            "name": { "type": "string" },
+            "change": { "$ref": "#/definitions/change" },
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "type": { "type": "string" },
+                  "change": { "$ref": "#/definitions/change" }
+                }
+              }
+            }
+          },
+          "required": ["type", "name", "fields"]
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "endpoint" },
+            "method": { "type": "string", "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"] },
+            "path": { "type": "string" },
+            "change": { "$ref": "#/definitions/change" },
+            "notes": { "type": "string" }
+          },
+          "required": ["type", "method", "path"]
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "file-tree" },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["path", "flag"],
+                "properties": {
+                  "path": { "type": "string" },
+                  "flag": { "type": "string", "enum": ["A", "M", "D", "R"] }
+                }
+              }
+            }
+          },
+          "required": ["type", "files"]
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "diff" },
+            "file": { "type": "string" },
+            "language": { "type": "string" },
+            "patch": { "type": "string" }
+          },
+          "required": ["type", "file", "patch"]
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "checklist" },
+            "title": { "type": "string" },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["text"],
+                "properties": {
+                  "text": { "type": "string" },
+                  "checked": { "type": "boolean" }
+                }
+              }
+            }
+          },
+          "required": ["type", "items"]
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "question" },
+            "text": { "type": "string" },
+            "blocking": { "type": "boolean" }
+          },
+          "required": ["type", "text"]
+        }
+      ]
+    }
+  }
+}

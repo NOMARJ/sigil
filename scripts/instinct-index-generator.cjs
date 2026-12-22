@@ -41,7 +41,9 @@ function main() {
     if (inst.status === "dormant") continue;
 
     const shortId = id.replace("inst-", "");
-    const pattern = (inst.tags || []).slice(0, 3).join(", ");
+    // Prefer the record's own pattern; tags are the legacy fallback for entries
+    // written before the index carried one.
+    const pattern = (inst.pattern || (inst.tags || []).slice(0, 3).join(", ") || "").slice(0, 72);
     const conf = (inst.confidence || 0).toFixed(1);
     const obs = inst.observations || 0;
     const st = statusCode[inst.status] || "?";

@@ -1,0 +1,638 @@
+{
+  "version": "1.1.0",
+  "anchor": "CHARTER Article XII.2",
+  "updated": "2026-09-05",
+  "tools": [
+    {
+      "tool_name": "mcp__claude_ai_Gmail__create_draft",
+      "effect_class": "flag",
+      "notes": "Drafts non-irreversible; warn on absence"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Gmail__label_message",
+      "effect_class": "flag",
+      "notes": "Modifies Gmail metadata"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Gmail__label_thread",
+      "effect_class": "flag",
+      "notes": "Modifies Gmail metadata"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Gmail__unlabel_message",
+      "effect_class": "flag",
+      "notes": "Modifies Gmail metadata"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Gmail__unlabel_thread",
+      "effect_class": "flag",
+      "notes": "Modifies Gmail metadata"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Gmail__create_label",
+      "effect_class": "flag",
+      "notes": "Modifies Gmail metadata"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Slack__slack_send_message",
+      "effect_class": "block",
+      "notes": "Live channel message \u2014 irreversible"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Slack__slack_schedule_message",
+      "effect_class": "block",
+      "notes": "Scheduled live message \u2014 irreversible at fire time"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Slack__slack_create_canvas",
+      "effect_class": "block",
+      "notes": "Third-party visible"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Slack__slack_update_canvas",
+      "effect_class": "block",
+      "notes": "Third-party visible"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Slack__slack_send_message_draft",
+      "effect_class": "flag",
+      "notes": "Draft, but adjacent to send"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Linear__save_issue",
+      "effect_class": "block",
+      "notes": "Persists to shared workspace"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Linear__save_comment",
+      "effect_class": "block",
+      "notes": "Persists to shared workspace"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Linear__save_document",
+      "effect_class": "block",
+      "notes": "Persists to shared workspace"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Linear__save_initiative",
+      "effect_class": "block",
+      "notes": "Persists to shared workspace"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Linear__save_milestone",
+      "effect_class": "block",
+      "notes": "Persists to shared workspace"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Linear__save_project",
+      "effect_class": "block",
+      "notes": "Persists to shared workspace"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Linear__save_status_update",
+      "effect_class": "block",
+      "notes": "Persists to shared workspace"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Linear__delete_attachment",
+      "effect_class": "block",
+      "notes": "Destructive"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Linear__delete_comment",
+      "effect_class": "block",
+      "notes": "Destructive"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Linear__delete_status_update",
+      "effect_class": "block",
+      "notes": "Destructive"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Linear__create_attachment",
+      "effect_class": "block",
+      "notes": "Persists to shared workspace"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Linear__create_issue_label",
+      "effect_class": "block",
+      "notes": "Persists to shared workspace"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Supabase__apply_migration",
+      "effect_class": "block",
+      "notes": "Remote infra change"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Supabase__execute_sql",
+      "effect_class": "block",
+      "notes": "Remote infra change"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Supabase__deploy_edge_function",
+      "effect_class": "block",
+      "notes": "Remote infra change"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Supabase__delete_branch",
+      "effect_class": "block",
+      "notes": "Destructive"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Supabase__merge_branch",
+      "effect_class": "block",
+      "notes": "Remote infra change"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Supabase__reset_branch",
+      "effect_class": "block",
+      "notes": "Destructive"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Supabase__rebase_branch",
+      "effect_class": "block",
+      "notes": "Remote infra change"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Supabase__pause_project",
+      "effect_class": "block",
+      "notes": "Destructive-ish"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Supabase__restore_project",
+      "effect_class": "block",
+      "notes": "Remote infra change"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Supabase__create_branch",
+      "effect_class": "block",
+      "notes": "Remote infra change"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Supabase__create_project",
+      "effect_class": "block",
+      "notes": "Costs money; irreversible billing"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Supabase__confirm_cost",
+      "effect_class": "block",
+      "notes": "Confirms billing"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Stripe__*",
+      "effect_class": "block",
+      "notes": "Real money \u2014 gate every method"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Vercel__*",
+      "effect_class": "block",
+      "notes": "Production deploy"
+    },
+    {
+      "tool_name": "mcp__claude_ai_n8n__*",
+      "effect_class": "flag",
+      "notes": "Triggers external workflows"
+    },
+    {
+      "tool_name": "mcp__claude_ai_GoDaddy__domains_check_availability",
+      "effect_class": "flag",
+      "notes": "Read-only lookup but external"
+    },
+    {
+      "tool_name": "mcp__claude_ai_GoDaddy__domains_suggest",
+      "effect_class": "flag",
+      "notes": "Read-only suggestion"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Google_Calendar__create_event",
+      "effect_class": "flag",
+      "notes": "Sends invites"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Google_Calendar__delete_event",
+      "effect_class": "flag",
+      "notes": "Modifies calendar"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Google_Calendar__update_event",
+      "effect_class": "flag",
+      "notes": "Modifies calendar"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Google_Calendar__respond_to_event",
+      "effect_class": "flag",
+      "notes": "Sends response"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Google_Drive__create_file",
+      "effect_class": "flag",
+      "notes": "Persists to Drive"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Google_Drive__copy_file",
+      "effect_class": "flag",
+      "notes": "Persists to Drive"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Gamma__generate",
+      "effect_class": "flag",
+      "notes": "Creates external artefact"
+    },
+    {
+      "tool_name": "mcp__claude_ai_Gamma__generate_from_template",
+      "effect_class": "flag",
+      "notes": "Creates external artefact"
+    },
+    {
+      "tool_name": "RemoteTrigger",
+      "effect_class": "block",
+      "notes": "Schedules autonomous runs \u2014 load-bearing per PRD \u00a7Composition"
+    },
+    {
+      "tool_name": "CronCreate",
+      "effect_class": "block",
+      "notes": "Schedules autonomous runs \u2014 load-bearing per PRD \u00a7Composition"
+    },
+    {
+      "tool_name": "SendMessage",
+      "effect_class": "flag",
+      "notes": "Inter-session peer message \u2014 a side effect on a context the owner did not ask to have touched. flag, not block: blocking would require a grant for ordinary subagent coordination. Strict profile blocks."
+    },
+    {
+      "tool_name": "mcp__*Linear__save_issue",
+      "effect_class": "block",
+      "notes": "Persists to the shared Linear workspace"
+    },
+    {
+      "tool_name": "mcp__*Linear__save_comment",
+      "effect_class": "block",
+      "notes": "Persists to the shared Linear workspace"
+    },
+    {
+      "tool_name": "mcp__*Linear__save_document",
+      "effect_class": "block",
+      "notes": "Persists to the shared Linear workspace"
+    },
+    {
+      "tool_name": "mcp__*Linear__save_initiative",
+      "effect_class": "block",
+      "notes": "Persists to the shared Linear workspace"
+    },
+    {
+      "tool_name": "mcp__*Linear__save_milestone",
+      "effect_class": "block",
+      "notes": "Persists to the shared Linear workspace"
+    },
+    {
+      "tool_name": "mcp__*Linear__save_project",
+      "effect_class": "block",
+      "notes": "Persists to the shared Linear workspace"
+    },
+    {
+      "tool_name": "mcp__*Linear__save_status_update",
+      "effect_class": "block",
+      "notes": "Persists to the shared Linear workspace"
+    },
+    {
+      "tool_name": "mcp__*Linear__save_release",
+      "effect_class": "block",
+      "notes": "Persists to the shared Linear workspace"
+    },
+    {
+      "tool_name": "mcp__*Linear__save_release_note",
+      "effect_class": "block",
+      "notes": "Persists to the shared Linear workspace"
+    },
+    {
+      "tool_name": "mcp__*Linear__save_diff_comment",
+      "effect_class": "block",
+      "notes": "Persists to the shared Linear workspace"
+    },
+    {
+      "tool_name": "mcp__*Linear__create_attachment",
+      "effect_class": "block",
+      "notes": "Attaches content to a shared workspace object"
+    },
+    {
+      "tool_name": "mcp__*Linear__create_attachment_from_upload",
+      "effect_class": "block",
+      "notes": "Attaches content to a shared workspace object"
+    },
+    {
+      "tool_name": "mcp__*Linear__delete_attachment",
+      "effect_class": "block",
+      "notes": "Destructive removal from a shared object"
+    },
+    {
+      "tool_name": "mcp__*Linear__delete_comment",
+      "effect_class": "block",
+      "notes": "Destructive removal from a shared object"
+    },
+    {
+      "tool_name": "mcp__*Linear__delete_status_update",
+      "effect_class": "block",
+      "notes": "Destructive removal from a shared object"
+    },
+    {
+      "tool_name": "mcp__*Linear__delete_diff_comment",
+      "effect_class": "block",
+      "notes": "Destructive removal from a shared object"
+    },
+    {
+      "tool_name": "mcp__*Linear__merge_diff",
+      "effect_class": "block",
+      "notes": "Merges code into a shared branch"
+    },
+    {
+      "tool_name": "mcp__*Linear__submit_diff_review",
+      "effect_class": "block",
+      "notes": "Publishes an approval/change-request others merge on"
+    },
+    {
+      "tool_name": "mcp__*Linear__share_issue",
+      "effect_class": "block",
+      "notes": "Grants external visibility via a link that cannot be recalled"
+    },
+    {
+      "tool_name": "mcp__*Linear__unshare_issue",
+      "effect_class": "flag",
+      "notes": "Revokes access; re-grantable, non-leaking"
+    },
+    {
+      "tool_name": "mcp__*Linear__resolve_diff_thread",
+      "effect_class": "flag",
+      "notes": "Review-thread state; trivially unresolved"
+    },
+    {
+      "tool_name": "mcp__*Linear__mark_notification",
+      "effect_class": "flag",
+      "notes": "Owner's own notification state (Gmail label anchor)"
+    },
+    {
+      "tool_name": "mcp__*Linear__create_initiative_label",
+      "effect_class": "flag",
+      "notes": "Workspace label; reversible metadata per this file's flag definition. NOTE: the older mcp__claude_ai_Linear__create_issue_label entry is block \u2014 that inconsistency is pre-existing and left for the owner to settle."
+    },
+    {
+      "tool_name": "mcp__*Linear__save_issue_label",
+      "effect_class": "flag",
+      "notes": "Workspace label; reversible metadata per this file's flag definition. NOTE: the older mcp__claude_ai_Linear__create_issue_label entry is block \u2014 that inconsistency is pre-existing and left for the owner to settle."
+    },
+    {
+      "tool_name": "mcp__*Linear__save_initiative_label",
+      "effect_class": "flag",
+      "notes": "Workspace label; reversible metadata per this file's flag definition. NOTE: the older mcp__claude_ai_Linear__create_issue_label entry is block \u2014 that inconsistency is pre-existing and left for the owner to settle."
+    },
+    {
+      "tool_name": "mcp__*Linear__save_project_label",
+      "effect_class": "flag",
+      "notes": "Workspace label; reversible metadata per this file's flag definition. NOTE: the older mcp__claude_ai_Linear__create_issue_label entry is block \u2014 that inconsistency is pre-existing and left for the owner to settle."
+    },
+    {
+      "tool_name": "mcp__*Supabase__execute_sql",
+      "effect_class": "block",
+      "notes": "Mirrors the existing mcp__claude_ai_Supabase__ severity"
+    },
+    {
+      "tool_name": "mcp__*Supabase__apply_migration",
+      "effect_class": "block",
+      "notes": "Mirrors the existing mcp__claude_ai_Supabase__ severity"
+    },
+    {
+      "tool_name": "mcp__*Supabase__deploy_edge_function",
+      "effect_class": "block",
+      "notes": "Mirrors the existing mcp__claude_ai_Supabase__ severity"
+    },
+    {
+      "tool_name": "mcp__*Supabase__create_project",
+      "effect_class": "block",
+      "notes": "Mirrors the existing mcp__claude_ai_Supabase__ severity"
+    },
+    {
+      "tool_name": "mcp__*Supabase__create_branch",
+      "effect_class": "block",
+      "notes": "Mirrors the existing mcp__claude_ai_Supabase__ severity"
+    },
+    {
+      "tool_name": "mcp__*Supabase__delete_branch",
+      "effect_class": "block",
+      "notes": "Mirrors the existing mcp__claude_ai_Supabase__ severity"
+    },
+    {
+      "tool_name": "mcp__*Supabase__merge_branch",
+      "effect_class": "block",
+      "notes": "Mirrors the existing mcp__claude_ai_Supabase__ severity"
+    },
+    {
+      "tool_name": "mcp__*Supabase__reset_branch",
+      "effect_class": "block",
+      "notes": "Mirrors the existing mcp__claude_ai_Supabase__ severity"
+    },
+    {
+      "tool_name": "mcp__*Supabase__rebase_branch",
+      "effect_class": "block",
+      "notes": "Mirrors the existing mcp__claude_ai_Supabase__ severity"
+    },
+    {
+      "tool_name": "mcp__*Supabase__pause_project",
+      "effect_class": "block",
+      "notes": "Mirrors the existing mcp__claude_ai_Supabase__ severity"
+    },
+    {
+      "tool_name": "mcp__*Supabase__restore_project",
+      "effect_class": "block",
+      "notes": "Mirrors the existing mcp__claude_ai_Supabase__ severity"
+    },
+    {
+      "tool_name": "mcp__*Supabase__confirm_cost",
+      "effect_class": "block",
+      "notes": "Mirrors the existing mcp__claude_ai_Supabase__ severity"
+    },
+    {
+      "tool_name": "mcp__github__merge_pull_request",
+      "effect_class": "block",
+      "notes": "Writes to / publishes on a shared remote repository"
+    },
+    {
+      "tool_name": "mcp__github__push_files",
+      "effect_class": "block",
+      "notes": "Writes to / publishes on a shared remote repository"
+    },
+    {
+      "tool_name": "mcp__github__create_or_update_file",
+      "effect_class": "block",
+      "notes": "Writes to / publishes on a shared remote repository"
+    },
+    {
+      "tool_name": "mcp__github__delete_file",
+      "effect_class": "block",
+      "notes": "Writes to / publishes on a shared remote repository"
+    },
+    {
+      "tool_name": "mcp__github__update_pull_request_branch",
+      "effect_class": "block",
+      "notes": "Writes to / publishes on a shared remote repository"
+    },
+    {
+      "tool_name": "mcp__github__create_repository",
+      "effect_class": "block",
+      "notes": "Writes to / publishes on a shared remote repository"
+    },
+    {
+      "tool_name": "mcp__github__fork_repository",
+      "effect_class": "block",
+      "notes": "Writes to / publishes on a shared remote repository"
+    },
+    {
+      "tool_name": "mcp__github__create_pull_request",
+      "effect_class": "block",
+      "notes": "Writes to / publishes on a shared remote repository"
+    },
+    {
+      "tool_name": "mcp__github__create_pull_request_with_copilot",
+      "effect_class": "block",
+      "notes": "Writes to / publishes on a shared remote repository"
+    },
+    {
+      "tool_name": "mcp__github__update_pull_request",
+      "effect_class": "block",
+      "notes": "Writes to / publishes on a shared remote repository"
+    },
+    {
+      "tool_name": "mcp__github__pull_request_review_write",
+      "effect_class": "block",
+      "notes": "Writes to / publishes on a shared remote repository"
+    },
+    {
+      "tool_name": "mcp__github__add_issue_comment",
+      "effect_class": "block",
+      "notes": "Writes to / publishes on a shared remote repository"
+    },
+    {
+      "tool_name": "mcp__github__add_reply_to_pull_request_comment",
+      "effect_class": "block",
+      "notes": "Writes to / publishes on a shared remote repository"
+    },
+    {
+      "tool_name": "mcp__github__issue_write",
+      "effect_class": "block",
+      "notes": "Writes to / publishes on a shared remote repository"
+    },
+    {
+      "tool_name": "mcp__github__sub_issue_write",
+      "effect_class": "block",
+      "notes": "Writes to / publishes on a shared remote repository"
+    },
+    {
+      "tool_name": "mcp__github__actions_run_trigger",
+      "effect_class": "block",
+      "notes": "Writes to / publishes on a shared remote repository"
+    },
+    {
+      "tool_name": "mcp__github__enable_pr_auto_merge",
+      "effect_class": "block",
+      "notes": "Writes to / publishes on a shared remote repository"
+    },
+    {
+      "tool_name": "mcp__github__assign_copilot_to_issue",
+      "effect_class": "block",
+      "notes": "Writes to / publishes on a shared remote repository"
+    },
+    {
+      "tool_name": "mcp__github__request_copilot_review",
+      "effect_class": "block",
+      "notes": "Writes to / publishes on a shared remote repository"
+    },
+    {
+      "tool_name": "mcp__github__create_branch",
+      "effect_class": "flag",
+      "notes": "Reversible ref/draft/thread state; notifies nobody on its own"
+    },
+    {
+      "tool_name": "mcp__github__add_comment_to_pending_review",
+      "effect_class": "flag",
+      "notes": "Reversible ref/draft/thread state; notifies nobody on its own"
+    },
+    {
+      "tool_name": "mcp__github__disable_pr_auto_merge",
+      "effect_class": "flag",
+      "notes": "Reversible ref/draft/thread state; notifies nobody on its own"
+    },
+    {
+      "tool_name": "mcp__github__resolve_review_thread",
+      "effect_class": "flag",
+      "notes": "Reversible ref/draft/thread state; notifies nobody on its own"
+    },
+    {
+      "tool_name": "mcp__github__unresolve_review_thread",
+      "effect_class": "flag",
+      "notes": "Reversible ref/draft/thread state; notifies nobody on its own"
+    },
+    {
+      "tool_name": "mcp__Claude_Code_Remote__create_trigger",
+      "effect_class": "block",
+      "notes": "Scheduled/cross-session automation - same class as the already-blocked CronCreate"
+    },
+    {
+      "tool_name": "mcp__Claude_Code_Remote__fire_trigger",
+      "effect_class": "block",
+      "notes": "Scheduled/cross-session automation - same class as the already-blocked CronCreate"
+    },
+    {
+      "tool_name": "mcp__Claude_Code_Remote__update_trigger",
+      "effect_class": "block",
+      "notes": "Scheduled/cross-session automation - same class as the already-blocked CronCreate"
+    },
+    {
+      "tool_name": "mcp__Claude_Code_Remote__delete_trigger",
+      "effect_class": "block",
+      "notes": "Scheduled/cross-session automation - same class as the already-blocked CronCreate"
+    },
+    {
+      "tool_name": "mcp__Claude_Code_Remote__create_session",
+      "effect_class": "block",
+      "notes": "Spawns another agent that can itself act"
+    },
+    {
+      "tool_name": "mcp__Claude_Code_Remote__watch_url",
+      "effect_class": "block",
+      "notes": "Provisions an internet-reachable inbound webhook"
+    },
+    {
+      "tool_name": "mcp__Claude_Code_Remote__archive_session",
+      "effect_class": "block",
+      "notes": "Releases a container; in-flight work is lost"
+    },
+    {
+      "tool_name": "mcp__Claude_Code_Remote__send_later",
+      "effect_class": "flag",
+      "notes": "Self-directed reminder into THIS session; no third party sees it. Split from the create/fire/update_trigger family deliberately - those can target other sessions."
+    },
+    {
+      "tool_name": "mcp__Claude_Code_Remote__interrupt_session",
+      "effect_class": "flag",
+      "notes": "Reversible session metadata / de-escalating"
+    },
+    {
+      "tool_name": "mcp__Claude_Code_Remote__unarchive_session",
+      "effect_class": "flag",
+      "notes": "Reversible session metadata / de-escalating"
+    },
+    {
+      "tool_name": "mcp__Claude_Code_Remote__set_session_title",
+      "effect_class": "flag",
+      "notes": "Reversible session metadata / de-escalating"
+    },
+    {
+      "tool_name": "mcp__Claude_Code_Remote__set_session_tags",
+      "effect_class": "flag",
+      "notes": "Reversible session metadata / de-escalating"
+    },
+    {
+      "tool_name": "mcp__Claude_Code_Remote__unwatch_url",
+      "effect_class": "flag",
+      "notes": "Reversible session metadata / de-escalating"
+    }
+  ],
+  "out_of_scope": "Read-only/local tools: slack_search_*, slack_read_*, list_*, get_*, Linear list_*, Linear get_*, Supabase list_*, Supabase get_*, Drive search_*, Drive read_file_content, Drive get_file_metadata, Calendar list_*, Calendar get_*, mcp__nomark__* (local-only). These do not produce third-party-observable effects. Also out of scope after review: github/CCR subscribe_pr_activity + unsubscribe_pr_activity (session-local notification wiring, no repo state change, nobody notified), github run_secret_scanning (analyses caller-supplied content, raises no alert), and Linear prepare_attachment_upload (returns an upload target; the effecting step create_attachment_from_upload is block)."
+}

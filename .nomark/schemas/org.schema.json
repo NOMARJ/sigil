@@ -1,0 +1,108 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NOMARK Organisation",
+  "description": "Schema for organisational structure. Divisions, roles, reporting lines, authority boundaries.",
+  "type": "object",
+  "required": [
+    "$meta",
+    "document_id",
+    "version",
+    "name",
+    "divisions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$meta": {
+      "$ref": "#/definitions/meta_block"
+    },
+    "document_id": {
+      "type": "string",
+      "const": "org"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "mission": {
+      "type": "string"
+    },
+    "divisions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/division"
+      }
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/role"
+      }
+    },
+    "authority_boundaries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/boundary"
+      },
+      "description": "Autonomous authority limits per role or division"
+    }
+  },
+  "definitions": {
+    "meta_block": {
+      "type": "object",
+      "required": ["schema_id", "schema_version", "document_version", "created", "last_modified", "modified_by", "changelog_ref"],
+      "additionalProperties": false,
+      "properties": {
+        "schema_id": { "type": "string" },
+        "schema_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "document_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "created": { "type": "string", "format": "date-time" },
+        "last_modified": { "type": "string", "format": "date-time" },
+        "modified_by": { "type": "string" },
+        "changelog_ref": { "type": ["string", "null"] }
+      }
+    },
+    "division": {
+      "type": "object",
+      "required": ["id", "name", "purpose"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "purpose": { "type": "string" },
+        "responsibilities": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "reports_to": { "type": "string" }
+      }
+    },
+    "role": {
+      "type": "object",
+      "required": ["id", "title", "division"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "division": { "type": "string" },
+        "responsibilities": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "authority": { "type": "string" }
+      }
+    },
+    "boundary": {
+      "type": "object",
+      "required": ["scope", "limit"],
+      "additionalProperties": false,
+      "properties": {
+        "scope": { "type": "string" },
+        "limit": { "type": "string" },
+        "escalation": { "type": "string" }
+      }
+    }
+  }
+}

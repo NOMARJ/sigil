@@ -1,0 +1,136 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NOMARK Charter",
+  "description": "Schema for the constitutional governance document of the NOMARK runtime.",
+  "type": "object",
+  "required": [
+    "$meta",
+    "document_id",
+    "version",
+    "type",
+    "intent",
+    "governance_board",
+    "principles",
+    "sections",
+    "amendment_process"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$meta": {
+      "$ref": "#/definitions/meta_block"
+    },
+    "document_id": {
+      "type": "string",
+      "const": "charter"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "type": {
+      "type": "string",
+      "const": "constitution"
+    },
+    "intent": {
+      "type": "string",
+      "description": "One sentence. The purpose of this charter."
+    },
+    "governance_board": {
+      "type": "object",
+      "required": ["description", "members", "quorum", "veto"],
+      "additionalProperties": false,
+      "properties": {
+        "description": { "type": "string" },
+        "members": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/board_member"
+          }
+        },
+        "quorum": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "veto": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Member IDs with veto power"
+        }
+      }
+    },
+    "principles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/principle"
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/section"
+      }
+    },
+    "amendment_process": {
+      "type": "object",
+      "required": ["proposer", "approval", "method"],
+      "additionalProperties": false,
+      "properties": {
+        "proposer": { "type": "string" },
+        "approval": { "type": "string" },
+        "method": { "type": "string" }
+      }
+    }
+  },
+  "definitions": {
+    "meta_block": {
+      "type": "object",
+      "required": ["schema_id", "schema_version", "document_version", "created", "last_modified", "modified_by", "changelog_ref"],
+      "additionalProperties": false,
+      "properties": {
+        "schema_id": { "type": "string" },
+        "schema_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "document_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "created": { "type": "string", "format": "date-time" },
+        "last_modified": { "type": "string", "format": "date-time" },
+        "modified_by": { "type": "string" },
+        "changelog_ref": { "type": ["string", "null"] }
+      }
+    },
+    "board_member": {
+      "type": "object",
+      "required": ["id", "name", "lens", "asks"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "lens": { "type": "string" },
+        "asks": { "type": "string" }
+      }
+    },
+    "principle": {
+      "type": "object",
+      "required": ["id", "name", "rule", "severity", "enforcement"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^p-\\d+$" },
+        "name": { "type": "string" },
+        "rule": { "type": "string" },
+        "severity": { "type": "string", "enum": ["critical", "high", "medium", "low"] },
+        "enforcement": { "type": "string" }
+      }
+    },
+    "section": {
+      "type": "object",
+      "required": ["id", "name", "rules"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^section-\\d+$" },
+        "name": { "type": "string" },
+        "rules": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,201 @@
+{
+  "version": "4.6.0",
+  "updated_at": "2026-05-18T00:00:00Z",
+  "source_repo": "NOMARK",
+  "changelog": [
+    {
+      "version": "4.6.0",
+      "date": "2026-05-18",
+      "changes": [
+        "Section-level promotion of F-SC-A3 + F-SC-B1 + F-SC-B2/B4 from nomark-cloud per tasks/promotion-brief-fsc-a3-b1.md (owner scope decision: A+B+C). Merged into the canonical 2026-05-16 CHARTER base — NOT a file copy; canonical 2026-05-16 amendment preserved as authority, Amended advanced to 2026-05-18, Version held at 2.3.0",
+        "Cluster A (F-SC-A3): CHARTER §IV.1 'Hosted MCP quote-back rule' inserted as a subsection of Article IV, verbatim from nomark-cloud source (fidelity-checked against nomark-cloud/CHARTER.md, exact match)",
+        "Cluster B (F-SC-B1): CHARTER §XI.6 'Behavioural Dimensions (advisory diagnostic layer)' inserted after §XI.5, nested System Card code-fence preserved exactly; one dangling internal-provenance citation '(per F-SC-B1 PRD §Cost analysis)' genericized out per the v4.1-v4.5 zero-contamination convention (canonical CHARTER carries no F-code/PRD refs) — 100% of normative content verbatim",
+        "Cluster B scripts (9): trust-dimensions{,.test}.cjs, trust-dimensions-judge-claude{,.test}.cjs, trust-dimensions-coverage{,.test}.cjs, trust-dimensions-spot-check.cjs, trust-dimensions-auditor.test.cjs, trust-dimensions-integration.test.cjs — copied byte-exact then genericized (F-SC/US-00x/owner-name/per-PRD/ADR-0007+commit-hash provenance stripped; generic US-NNN story-format examples retained per CLAUDE.md schema)",
+        "Cluster B hook delta: session-end-auditor.cjs — ONLY the trust-dimensions wiring ported (populateDimensions fn + async main + fail-soft call site), genericized; the faithfulness hook wiring present in the cloud auditor was deliberately NOT ported (single-purpose, per brief's Cluster-B auditor-delta scoping)",
+        "Cluster B fixture closure (brief manifest omission): tests/fixtures/contract-dimensional-graph.json was a hard test-gate dependency absent from canonical and unlisted in the brief — ported and genericized (F-SC-B1 label → trust-dimensions); without it trust-dimensions-coverage.test.cjs fails 2/5 in canonical though green in cloud",
+        "Cluster C (F-SC-B2/B4): faithfulness-judge{,.test}.cjs, behavioral-audit-runner{,.test}.cjs, docs/adr/ADR-0012 — promoted + genericized. faithfulness-judge-claude.cjs added as a necessary dependency-closure (brief manifest omission; faithfulness-judge.cjs lazy-requires it on the production path — the brief's own anti-dangling principle, mirrors the ratified trust-dimensions-judge-claude.cjs pattern). Verified: faithfulness-judge.test.cjs passes WITH and WITHOUT the adapter (test injects a mock judge; adapter is production-path-only, not test-gating)",
+        "Cluster C scope boundary: faithfulness-auditor.cjs and the faithfulness hook wiring (multiplier application, persistent-low reputation line) were NOT ported — deeper integration beyond the brief's Cluster C manifest. Consequence: NOMARK.md '## Faithfulness weighting' (5 brief-listed sections; '### Implementation pointers' excluded per brief) documents the standalone judge library + CLI design; the hook-wired enforcement of the multiplier rule / persistent-low surfacing requires that deferred faithfulness-auditor cluster — flagged here as the follow-up",
+        "ADR-0012 genericized: normative metric rationale (fail_silent_rate ≤10%, 21.5% baseline, 0.5x closure gate, System Card §6.3 anchor) preserved verbatim; dangling cloud provenance (ADR-0001/ADR-0007 file paths, prd-sc-b2, owner name, git SHAs, internal run-IDs) genericized to narrative — ADR ID/filename held because behavioral-audit-runner.cjs references it by ID",
+        "No .nomark/config.json change: canonical ships no config template (per-user-repo runtime state); §XI.6 doc-text + the scripts' NOMARK_DIMENSIONS_DISABLE / opts handling + the hook's graceful config-absent default are sufficient — the trust.dimensions key is documented, not file-shipped",
+        "Verification (all green): trust-dimensions.test 17/17; -coverage 5/5; -integration 11/11; -judge-claude + -auditor + faithfulness-judge + behavioral-audit-runner suites pass; hook syntax OK; grep -c trust-dimensions session-end-auditor.cjs = 3; CHARTER both subsections present in correct Articles, Amended 2026-05-18 / Version 2.3.0; non-goal leak check clean (no big-five-score/anti-hack-eval/panel scripts)",
+        "cwd note: brief verification step 3 (node --test nomark_v2/code/scripts/trust-dimensions.test.cjs) passes from repo root (tmpdir-built fixtures). The fixture-backed suites (trust-dimensions-coverage/-auditor) use process.cwd()-relative paths by the source script's original design (consistent with canonical's v4.4.0 process.cwd()/CLAUDE_PROJECT_DIR convention) and must be run from the harness package root nomark_v2/code/ — logic left unaltered (genericization-only discipline; not a process.cwd()→__dirname rewrite)",
+        "Zero residual F-SC/SCB/owner/dogfood/nomark-cloud contamination across all promoted artifacts"
+      ]
+    },
+    {
+      "version": "4.5.0",
+      "date": "2026-05-16",
+      "changes": [
+        "Curated 'keep-the-best' promotion of differing core-skill SKILL.md diffs",
+        "Anti-hack marker restored to tdd-cycle/tdd-feature/tdd-green/tdd-red/tdd-refactor/test-generate/autopilot (framework source was non-compliant with its own CLAUDE.md Skill Authoring Conventions; dogfood had the canonical @anti-hack-prompt block)",
+        "Clean substantive improvements promoted wholesale (contam=0): cross-model-enforcer, uat-defects, uat-generate, uat-init, uat-run",
+        "Article XII --high-agency sections promoted (genericized) into dispatch + schedule; canary section into transcript",
+        "Sycophancy counter-prior mini-cluster promoted (genericized): quality-code-review + team-multi-agent-review + scripts/owner-attribution-detector.cjs",
+        "autopilot genericized (charter-article-xii proposal/prd-sc-a2 ref + Wave-4 origin war-story removed)",
+        "SKIPPED (regressions/drift): sync (dogfood removes framework telemetry-hygiene step), adv (swaps portable Playwright for internal agent-browser), evolve/prune (dated PROP-003 note churn), ci (1-line comment), governance-board (only diff line is F-SC-B1 contamination)",
+        "DEFERRED (real features, closure+genericization heavy — not rushed): intake (.stop-sentinel, needs scripts/intake-stop-scan.cjs), social-contract (F-SC-B5W confabulation-flags + F-SC-B1 dimensions, needs 2 dep scripts)",
+        "Zero residual contamination across all promoted skills"
+      ]
+    },
+    {
+      "version": "4.4.0",
+      "date": "2026-05-16",
+      "changes": [
+        "Promoted dogfood worktree-isolation (genericized): scripts/verify-worktree-isolation.cjs + CLAUDE.md '### Worktree isolation' subsection under Delegation Authorization",
+        "CRITICAL genericization: hardcoded DEFAULTS.primary '/Users/reecefrazier/nomark-cloud' replaced with dynamic process.env.CLAUDE_PROJECT_DIR || process.cwd() (was project-specific logic, not a comment); 'Wave 4 Worker 3' dogfood origin-lesson war story + commit hashes removed from script header and CLAUDE.md",
+        "Verification: syntax OK + CLI/API smoke (correctly blocks non-worktree branch, dynamic primary resolves) — no test suite in source-of-truth",
+        "Zero residual contamination"
+      ]
+    },
+    {
+      "version": "4.3.0",
+      "date": "2026-05-16",
+      "changes": [
+        "Promoted dogfood mcp-response-guard cluster (genericized): hooks/mcp-response-guard.cjs (PostToolUse MCP injection guard for locally-managed servers); scripts/mcp-injection-classifier.cjs + mcp-injection-patterns.json + local-mcp-allowlist.json",
+        "Verification: classifier smoke-tested (attack->suspicious 0.95, benign->benign) — no test suite exists in source-of-truth, load+behaviour check used instead",
+        "NOT wired into settings.json — source-of-truth (nomark-cloud) does not register this hook either; promoting files only, wiring left as a separate owner decision",
+        "All artifacts genericized (F-SC-A3 provenance + tasks/sc-a3 paths removed); zero residual contamination"
+      ]
+    },
+    {
+      "version": "4.2.0",
+      "date": "2026-05-16",
+      "changes": [
+        "Promoted dogfood thinking-capture cluster (genericized): hooks/transcript-thinking-capture.cjs (Stop hook, runs before transcript-finalize); scripts/thinking-capture.cjs, canary-inject.cjs, canary-token.cjs; scripts/canary-scope.json",
+        "settings.json: transcript-thinking-capture.cjs wired into Stop group before transcript-finalize.cjs",
+        "CLAUDE.md: added 'Session Conventions' section — .nomark/sessions/*.jsonl record-envelope schema, thinking-record spec, redaction floor, size cap, canary coverage, reader-compatibility rule",
+        "Tests: scripts/thinking-capture.test.cjs 24/24 passing",
+        "All artifacts genericized — F-SC-B0/F-SC-A4/ADR-0006/PRD provenance and dogfood story prefixes (SCB0-/SCA-) removed; zero residual contamination"
+      ]
+    },
+    {
+      "version": "4.1.0",
+      "date": "2026-05-16",
+      "changes": [
+        "CHARTER v2.3.0: ratified Article XII — Bounded Agency (gated phrases, external-action provenance, --high-agency pathway, S0–S4 mapping, self-exemption)",
+        "Promoted dogfood F-SC-A2 high-agency cluster (genericized): hooks/high-agency-gate.cjs + peer-governance-proxy.cjs Article XII.2 extension; scripts/high-agency-grant.cjs, high-agency-lint-fp-check.cjs, high-agency-monitor.cjs, authorize.cjs",
+        "New skill: /authorize — scoped authorization manifest for verifiable batched-delegation provenance",
+        "New configs: .nomark/config/{high-agency-phrases,external-action-tools,owner-signature}.json; .nomark/authorizations/{README,schema}.json",
+        "CLAUDE.md: added '--high-agency pathway' and 'Delegation Authorization' operational sections",
+        "Tests: 60/60 passing (high-agency-gate 23, peer-governance-proxy 16, high-agency-grant 14, high-agency-monitor 7)",
+        "All promoted artifacts genericized — zero dogfood feature-ID/path contamination",
+        "DEFERRED (not in this commit): thinking-capture cluster (F-SC-B0), mcp-response-guard, worktree-isolation, 24 differing core-skill SKILL.md diffs"
+      ]
+    },
+    {
+      "version": "4.0.1",
+      "date": "2026-04-10",
+      "changes": [
+        "Collapsed dogfood/product harness drift: repo root .claude/ and .nomark/schemas/ now symlink into nomark_v2/code/",
+        "scripts/ and version.json now symlinks into nomark_v2/code/ — single source of truth",
+        "Promoted dogfood skill updates into product: slack-notify (Action Cards rewrite), memory-recall (Layer 4 session transcripts), build, transcript",
+        "Promoted dogfood hooks into product: transcript-capture.cjs, transcript-finalize.cjs",
+        "Relocated scripts referenced by CLAUDE.md session-start into product: drift-scorer.cjs, mee-event.cjs, session-transcript.cjs, transcript-backfill.cjs",
+        "Unioned .nomark/schemas/: added continuation-brief, mee-event, session-transcript alongside existing agent-config/chain-envelope/charter/command/instinct/org/registry/schema-rfc/skill/solution/system/tc-verdict schemas",
+        "Aligned .nomark/{layers,pipeline,routing}.json between root and product",
+        "INSTALL.md: added /skill-select preset guidance and intra-repo symlink note"
+      ]
+    },
+    {
+      "version": "4.0.0",
+      "date": "2026-04-07",
+      "breaking": true,
+      "changes": [
+        "BREAKING: packs/ dissolved — agents now in .claude/agents/, skills in .claude/skills/",
+        "109 agents with NOMARK Agent Discipline (replaces generic guardrails), project-specific refs stripped",
+        "233 skills: 98 core + 135 from packs (commands converted to skills, pack skills relocated)",
+        "skill-registry.json: full catalog of 109 agents + 233 skills across 10 categories",
+        "/skill-select: per-project capability toggling with presets (minimal, developer, fullstack, startup, data, all)",
+        "skill-config.json: per-project selection state, respected by /sync code pull",
+        "/install updated: preset-based setup replaces pack install",
+        "/sync code pull updated: skill-config-aware selective sync (only enabled items copied)",
+        "plugin.json manifests removed — registry replaces them",
+        "scripts/convert-packs.cjs: idempotent conversion script"
+      ]
+    },
+    {
+      "version": "3.0.0",
+      "date": "2026-04-03",
+      "breaking": true,
+      "migration": "v2-to-v3-skills-migration",
+      "changes": [
+        "BREAKING: All 58 commands migrated to skills — .claude/commands/ is now .claude/commands-archive/",
+        "80 skills with standardized YAML frontmatter (name, description, user-invocable, disable-model-invocation)",
+        "Owner proxy skill (/owner-proxy) — autonomous delegation with CHARTER bounds and audit logging",
+        "8 orchestrator skills (autopilot, ship, build, build-all, tdd-cycle, tdd-feature, commit, ci) declare full allowed-tools",
+        "State contract schema (.nomark/state/schema.json) for resumable workflows (autopilot, ship, tdd-feature)",
+        "settings.json broadened: 15 non-Bash tools auto-allowed, expanded Bash patterns. Deny list unchanged.",
+        "Trust agent updated with proxy audit section — reads .nomark/proxy-log.md",
+        "/install and /sync code pull handle v2→v3 migration: archive nomark commands, preserve project-specific commands, install skills",
+        "Skill registry auto-updated to 81 entries"
+      ]
+    },
+    {
+      "version": "2.4.0",
+      "date": "2026-03-31",
+      "changes": [
+        "Architecture governance: Level 1 (PRINCIPLES, TECH-RADAR, PATTERNS, DATA-GOVERNANCE, CHANGE-GOVERNANCE) in harness",
+        "Architecture governance: Level 2 venture templates (STACK, DATA-MODEL, DATA-FLOW, INFRASTRUCTURE, MATURITY) in harness",
+        "ADR graph: first-class ADR + Architecture Lesson nodes with outcome lifecycle",
+        "Architecture lessons: YAML frontmatter schema, venture template, portfolio sync",
+        "ADR outcome auto-prompt hook: 90-day reminder with 30-day dismiss cooldown",
+        "Portfolio intelligence engine: 22 deterministic rules, 10 projects, <10ms execution",
+        "Architecture learning rules: convergence detector, anti-pattern detector, lesson aggregator, pattern gap detector",
+        "/sync updated: architecture governance in PULL, ADRs + arch-lessons in DATA mode"
+      ]
+    },
+    {
+      "version": "2.3.0",
+      "date": "2026-03-30",
+      "changes": [
+        "Convention templates: 7 rule files (code-style, git-workflow, error-handling, testing, security, api-conventions, database)",
+        "Starter templates: SOLUTION.md, BUSINESS-CONTEXT.md, progress.md, lessons.md scaffolds",
+        "/install conventions — stamp-in coding standards",
+        "/install starters — stamp-in project scaffold files",
+        "/sync push now distributes templates/ alongside packs/"
+      ]
+    },
+    {
+      "version": "2.2.0",
+      "date": "2026-03-30",
+      "changes": [
+        "Linear command: Epic → Feature → Story hierarchy via issue types and parentId",
+        "Linear command: all entities created top-down with enforced parent-child relationships",
+        "Linear command: /linear repair — audit and fix orphaned/misparented issues",
+        "Linear command: status, push, pull, sync updated for full hierarchy awareness"
+      ]
+    },
+    {
+      "version": "2.1.1",
+      "date": "2026-03-30",
+      "changes": [
+        "/sync data — manual portfolio data push (graph, resources, progress, instincts)",
+        "NOMARK_PORTFOLIO_PATH added to settings.json for self-bootstrapping",
+        "Portfolio README with install one-liner and sync command table",
+        "Product README updated with portfolio bootstrap as recommended quick start",
+        "INSTALL.md added to harness"
+      ]
+    },
+    {
+      "version": "2.1.0",
+      "date": "2026-03-30",
+      "changes": [
+        "Portfolio sync: instincts now sync from tasks/instincts/ (bugfix)",
+        "Portfolio sync: progress.json generated from progress.md",
+        "Insights: 6 new rules for progress and instinct data (24 total)",
+        "Harness distribution via portfolio repo",
+        "/sync command for push/pull/status"
+      ]
+    },
+    {
+      "version": "2.0.0",
+      "date": "2026-03-28",
+      "changes": [
+        "Initial NOMARK v2 release",
+        "10 agents, 27 commands, 13 skills, 14 hooks",
+        "CHARTER.md governance, THINK-PLAN-BUILD-VERIFY lifecycle",
+        "Git-native memory, instinct learning, resource graph"
+      ]
+    }
+  ]
+}

@@ -3,77 +3,47 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
 
+const { effectiveTrustGate } = require('./lib/lifecycle-authority.cjs');
+
+// cwd-scoped on purpose — do NOT swap to CLAUDE_PROJECT_DIR (LES-004). A lifecycle
+// root is per-package, not per-repo: packages/method and packages/cloud each own a
+// .nomark/lifecycles, and re-rooting to the repo root would silently run one
+// package's stages against another's state. In nomark-mono the repo-root
+// .nomark/lifecycles is a symlink to packages/method's so both cwds resolve to one
+// source of truth (LES-001: mirror, never copy).
 const LIFECYCLES_DIR = path.join(process.cwd(), '.nomark', 'lifecycles');
 const TRUST_SCORE_PATH = path.join(process.cwd(), '.nomark', 'metrics', 'trust', 'score.json');
 
 function loadYaml(filePath) {
-  const content = fs.readFileSync(filePath, 'utf8');
-  const lines = content.split('\n');
-  const result = { stages: [] };
-  let currentStage = null;
-  let currentList = null;
-  let currentArtifact = null;
-
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith('#')) continue;
-
-    if (line.match(/^name:/)) result.name = trimmed.split(':').slice(1).join(':').trim().replace(/^["']|["']$/g, '');
-    else if (line.match(/^version:/)) result.version = trimmed.split(':').slice(1).join(':').trim().replace(/^["']|["']$/g, '');
-    else if (line.match(/^description:/)) result.description = trimmed.split(':').slice(1).join(':').trim().replace(/^["']|["']$/g, '');
-    else if (trimmed.startsWith('- id:')) {
-      currentStage = {
-        id: trimmed.replace('- id:', '').trim(),
-        entry_criteria: [],
-        exit_criteria: [],
-        artifacts: [],
-        skills: []
-      };
-      result.stages.push(currentStage);
-      currentList = null;
-      currentArtifact = null;
-    } else if (currentStage) {
-      if (trimmed === 'entry_criteria:') { currentList = 'entry_criteria'; currentArtifact = null; }
-      else if (trimmed === 'exit_criteria:') { currentList = 'exit_criteria'; currentArtifact = null; }
-      else if (trimmed === 'artifacts:') { currentList = 'artifacts'; currentArtifact = null; }
-      else if (trimmed === 'skills:') { currentList = 'skills'; currentArtifact = null; }
-      else if (trimmed.match(/^trust_gate:/)) {
-        currentStage.trust_gate = parseFloat(trimmed.split(':')[1].trim());
-        currentList = null;
-      }
-      else if (trimmed.match(/^handoff_to:/)) {
-        currentStage.handoff_to = trimmed.split(':').slice(1).join(':').trim().replace(/^["']|["']$/g, '');
-        currentList = null;
-      }
-      else if (trimmed.match(/^persona:/)) {
-        currentStage.persona = trimmed.split(':').slice(1).join(':').trim().replace(/^["']|["']$/g, '');
-        currentList = null;
-      }
-      else if (trimmed.startsWith('- ') && currentList) {
-        if (currentList === 'artifacts') {
-          if (trimmed.startsWith('- name:')) {
-            currentArtifact = { name: trimmed.replace('- name:', '').trim().replace(/^["']|["']$/g, '') };
-            currentStage.artifacts.push(currentArtifact);
-          } else {
-            const val = trimmed.replace(/^- /, '').replace(/^["']|["']$/g, '');
-            if (currentList === 'entry_criteria') currentStage.entry_criteria.push(val);
-            else if (currentList === 'exit_criteria') currentStage.exit_criteria.push(val);
-            else if (currentList === 'skills') currentStage.skills.push(val);
-          }
-        } else {
-          const val = trimmed.replace(/^- /, '').replace(/^["']|["']$/g, '');
-          if (currentList === 'entry_criteria') currentStage.entry_criteria.push(val);
-          else if (currentList === 'exit_criteria') currentStage.exit_criteria.push(val);
-          else if (currentList === 'skills') currentStage.skills.push(val);
-        }
-      } else if (trimmed.startsWith('type:') && currentArtifact) {
-        currentArtifact.type = trimmed.split(':')[1].trim().replace(/^["']|["']$/g, '');
-      }
-    }
+  let yaml;
+  try {
+    yaml = require('js-yaml');
+  } catch {
+    throw new Error('Lifecycle manifests require js-yaml. Install the reviewed js-yaml dependency in the governed project.');
   }
-  return result;
+  return yaml.load(fs.readFileSync(filePath, 'utf8'), { filename: filePath });
+}
+
+function loadValidatedManifest(manifestPath) {
+  const schemaPath = path.join(LIFECYCLES_DIR, 'schema.json');
+  if (!fs.existsSync(schemaPath)) {
+    throw new Error('Provide your governance owner’s reviewed Draft 2020-12 lifecycle schema at .nomark/lifecycles/schema.json before running lifecycle transitions.');
+  }
+  let Ajv2020;
+  try {
+    Ajv2020 = require('ajv/dist/2020').default;
+  } catch {
+    throw new Error('Manifest validation requires Ajv 8 and js-yaml. Install the reviewed validator dependencies in the governed project.');
+  }
+  const manifest = loadYaml(manifestPath);
+  const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
+  const ajv = new Ajv2020({ allErrors: true, strict: false });
+  const validate = ajv.compile(schema);
+  if (!validate(manifest)) {
+    throw new Error(validate.errors.map(e => `  ${e.instancePath || '/'} ${e.message}`).join('\n'));
+  }
+  return manifest;
 }
 
 function getManifestPath(name) {
@@ -106,7 +76,7 @@ const TRUST_GRAPH_PATH = path.join(process.cwd(), '.nomark', 'metrics', 'trust',
 function logBreach(severity, penalty, lifecycle, stage, instance, description) {
   const scoreData = JSON.parse(fs.readFileSync(TRUST_SCORE_PATH, 'utf8'));
   const oldScore = scoreData.current;
-  scoreData.current = Math.max(0, oldScore + penalty);
+  scoreData.current = Math.min(1, Math.max(0, oldScore + penalty)); // canonical [0,1] (constitutional-stack fix #1)
   scoreData.lifetime.breaches[severity] = (scoreData.lifetime.breaches[severity] || 0) + 1;
   scoreData.last_updated = now();
   fs.writeFileSync(TRUST_SCORE_PATH, JSON.stringify(scoreData, null, 2) + '\n');
@@ -158,7 +128,7 @@ function handleHandoff(sourceManifest, sourceStage, sourceState, sourceInstanceD
     return;
   }
 
-  const targetManifest = loadYaml(targetManifestPath);
+  const targetManifest = loadValidatedManifest(targetManifestPath);
   const targetStageIdx = findStageIndex(targetManifest, targetStageId);
   if (targetStageIdx < 0) {
     console.log(`  Handoff target stage '${targetStageId}' not found in '${targetLifecycle}' — skipping handoff`);
@@ -240,7 +210,57 @@ function handleHandoff(sourceManifest, sourceStage, sourceState, sourceInstanceD
   };
 }
 
-function evaluateCriterion(criterion, instanceDir, state) {
+// ── Criterion grammar (F-097) ────────────────────────────────────────────────
+//
+// Until F-097 this evaluator understood two kinds — `artifact:` and `trust >= `
+// — and ended with `return { passed: true }`. Every other string a manifest
+// author wrote therefore PASSED without being evaluated. That was not
+// theoretical: the shipped design.yaml declares `precondition:solution-approved`
+// and `precondition:no-governance-doc`, and both waved every instance through,
+// while its three `artifact:X OR artifact:Y` criteria could never pass because
+// the whole string was read as one filename.
+//
+// The grammar below is closed, and the default is now DENY —
+// docs/reference/fail-closed-evaluation.md item 4: a gate that reads "I could
+// not evaluate this" as "this rule does not apply" is a gate an author (or an
+// attacker) can trip on purpose, by typo or by design.
+//
+//   artifact:<name>        the instance produced that artifact
+//   check:<id>             a registered command exited 0  (the executable gate)
+//   precondition:<id>      a registered predicate holds before the stage starts
+//   trust >= <n>           the trust score clears the CHARTER XI threshold
+//   <a> OR <b>             disjunction over any of the above
+//   optional:<criterion>   advisory — records `skipped`, never blocks
+//
+// Anti-weakening (checklist item 6): `optional:` may not wrap `check:`. An
+// optional executable gate is not a gate, and allowing it would hand every
+// stage author a one-word opt-out of the only criterion kind that runs code.
+
+const OPTIONAL_PREFIX = 'optional:';
+const OR_SEPARATOR = / OR /;
+// One regex for the trust atom so every spacing the schema pattern admits
+// ("trust >= 0.5", "trust>=0.5", "trust >=0.5") reaches the same evaluator.
+const TRUST_ATOM = /^trust\s*>=\s*/;
+
+// Checklist item 1 (docs/reference/fail-closed-evaluation.md): reject oversized
+// input BEFORE evaluating it, at the same 4096 bytes buzz's filter.rs caps at.
+// A criterion is a short declarative string — the longest one this repo ships is
+// under 80 bytes — so anything near the cap is a mistake or an attempt to make
+// the evaluator the expensive part of a stage transition. The schema carries the
+// same ceiling as a maxLength, so a manifest that declares one fails validation
+// too; this is the guard that holds when validation is not the caller.
+const MAX_CRITERION_BYTES = 4096;
+
+let checkRegistryModule = null;
+function checkRegistry() {
+  // Lazily required so a lifecycle that names no check never pays for it, and
+  // so a broken registry surfaces as a denial at the criterion that needs it
+  // rather than as a crash at module load.
+  if (checkRegistryModule === null) checkRegistryModule = require('./check-registry.cjs');
+  return checkRegistryModule;
+}
+
+function evaluateAtom(criterion, instanceDir, state) {
   if (criterion.startsWith('artifact:')) {
     const artifactName = criterion.slice('artifact:'.length);
     const artifactPath = path.join(instanceDir, 'artifacts', artifactName);
@@ -249,18 +269,119 @@ function evaluateCriterion(criterion, instanceDir, state) {
     if (allArtifacts.includes(artifactName)) return { passed: true, criterion };
     return { passed: false, criterion, reason: `artifact '${artifactName}' not found` };
   }
-  if (criterion.startsWith('trust >= ') || criterion.startsWith('trust>=')) {
-    const threshold = parseFloat(criterion.replace(/trust\s*>=\s*/, ''));
+  if (criterion.startsWith('check:') || criterion.startsWith('precondition:')) {
+    // Both resolve through the same registry: the difference is when a stage
+    // asks (exit vs entry), not how the answer is obtained. The criterion
+    // carries an id and never a command — see .nomark/config/implementation-gates.json.
+    const id = criterion.slice(criterion.indexOf(':') + 1).trim();
+    let verdict;
+    try {
+      verdict = checkRegistry().runCheck(id, {});
+    } catch (err) {
+      return { passed: false, criterion, reason: `gate runner unavailable: ${err.message}` };
+    }
+    return {
+      passed: verdict.passed,
+      criterion,
+      reason: verdict.passed ? undefined : verdict.reason,
+      evidence: { exit_code: verdict.exit_code, duration_ms: verdict.duration_ms, output_tail: verdict.output_tail }
+    };
+  }
+  if (TRUST_ATOM.test(criterion)) {
+    const threshold = parseFloat(criterion.replace(TRUST_ATOM, ''));
+    if (Number.isNaN(threshold)) {
+      return { passed: false, criterion, reason: 'trust threshold is not a number (fail closed)' };
+    }
     const score = readTrustScore();
     if (score === null) return { passed: false, criterion, reason: 'trust score unavailable (fail closed)' };
     if (score >= threshold) return { passed: true, criterion };
     return { passed: false, criterion, reason: `trust ${score} < ${threshold}` };
   }
-  return { passed: true, criterion };
+  return {
+    passed: false,
+    criterion,
+    reason: `unrecognised criterion kind — no evaluator for '${criterion}' (fail closed). Known kinds: artifact:, check:, precondition:, trust >= , with OR and optional:`
+  };
+}
+
+function evaluateCriterion(criterion, instanceDir, state) {
+  if (typeof criterion !== 'string' || criterion.trim() === '') {
+    return { passed: false, criterion, reason: 'empty criterion (fail closed)' };
+  }
+  const bytes = Buffer.byteLength(criterion, 'utf8');
+  if (bytes > MAX_CRITERION_BYTES) {
+    return {
+      passed: false,
+      criterion: `${criterion.slice(0, 60)}…`,
+      reason: `criterion is ${bytes} bytes, over the ${MAX_CRITERION_BYTES}-byte cap — denied unevaluated (fail closed)`
+    };
+  }
+  const trimmed = criterion.trim();
+
+  if (trimmed.startsWith(OPTIONAL_PREFIX)) {
+    const inner = trimmed.slice(OPTIONAL_PREFIX.length).trim();
+    if (inner.startsWith('check:') || inner.startsWith('precondition:')) {
+      // Refused, not silently honoured: a manifest that tries this is asserting
+      // a gate and disarming it in the same line, and the safe reading of an
+      // ambiguous rule is the restrictive one.
+      return {
+        passed: false,
+        criterion,
+        reason: 'optional: may not wrap an executable gate — an optional check is not a check (anti-weakening)'
+      };
+    }
+    // Only a single artifact: or trust atom may be optional. Anything else —
+    // a nested optional:, an OR chain, an unknown kind — would otherwise be
+    // evaluated as an unmet atom and pass as "skipped", which is the same
+    // disarm through a side door.
+    const optionalInner = inner.trim();
+    const normalizedOptionalInner = optionalInner.replace(/\s+/g, ' ');
+    const optionalCriterion = optionalInner.startsWith('artifact:') ? optionalInner : normalizedOptionalInner;
+    if (!(optionalCriterion.startsWith('artifact:') || TRUST_ATOM.test(optionalCriterion)) || OR_SEPARATOR.test(optionalCriterion)) {
+      return {
+        passed: false,
+        criterion,
+        reason: `optional: may only wrap a single artifact: or trust >= atom — '${optionalCriterion}' is not one (fail closed)`
+      };
+    }
+    const result = evaluateAtom(optionalCriterion, instanceDir, state);
+    return { passed: true, criterion, skipped: !result.passed, reason: result.passed ? undefined : `optional, unmet: ${result.reason}` };
+  }
+
+  if (OR_SEPARATOR.test(trimmed)) {
+    const branches = trimmed.split(OR_SEPARATOR).map(s => s.trim()).filter(Boolean);
+    const results = branches.map(b => evaluateAtom(b, instanceDir, state));
+    const winner = results.find(r => r.passed);
+    if (winner) return { passed: true, criterion, satisfied_by: winner.criterion };
+    return {
+      passed: false,
+      criterion,
+      reason: `no branch satisfied: ${results.map(r => `${r.criterion} (${r.reason})`).join('; ')}`
+    };
+  }
+
+  return evaluateAtom(trimmed, instanceDir, state);
 }
 
 function evaluateCriteria(criteria, instanceDir, state) {
-  return criteria.map(c => evaluateCriterion(c, instanceDir, state));
+  // An empty list legitimately passes a stage, so a missing or malformed list
+  // must never be read as one.
+  if (!Array.isArray(criteria)) {
+    return [{ passed: false, criterion: String(criteria), reason: 'criteria list is not an array (fail closed)' }];
+  }
+  try {
+    return criteria.map(c => evaluateCriterion(c, instanceDir, state));
+  } catch (err) {
+    // Checklist item 4: an evaluation that threw is not a criterion that passed,
+    // and it is not one to skip past either. The whole set is denied, so a single
+    // provoked throw cannot leave the criteria evaluated before it standing as
+    // the stage's verdict.
+    return [{
+      passed: false,
+      criterion: '(criteria set)',
+      reason: `evaluation error — the whole criteria set is denied (fail closed): ${err.message}`
+    }];
+  }
 }
 
 function findStageIndex(manifest, stageId) {
@@ -278,9 +399,11 @@ function cmdStart(name, instance) {
     process.exit(1);
   }
 
-  const result = execSync(`ajv validate -s ${path.join(LIFECYCLES_DIR, 'schema.json')} -d ${manifestPath} --spec=draft2020 2>&1`, { encoding: 'utf8' });
-  if (!result.includes('valid')) {
-    console.error(`Manifest validation failed:\n${result}`);
+  let manifest;
+  try {
+    manifest = loadValidatedManifest(manifestPath);
+  } catch (error) {
+    console.error(`Manifest validation failed:\n${error.message}`);
     process.exit(1);
   }
 
@@ -291,7 +414,6 @@ function cmdStart(name, instance) {
     process.exit(1);
   }
 
-  const manifest = loadYaml(manifestPath);
   const firstStage = manifest.stages[0].id;
 
   fs.mkdirSync(path.join(instanceDir, 'artifacts'), { recursive: true });
@@ -316,7 +438,7 @@ function cmdStart(name, instance) {
 }
 
 function cmdComplete(name, instance) {
-  const manifest = loadYaml(getManifestPath(name));
+  const manifest = loadValidatedManifest(getManifestPath(name));
   const state = readState(name, instance);
   const instanceDir = getInstanceDir(name, instance);
   const currentIdx = findStageIndex(manifest, state.current_stage);
@@ -365,7 +487,7 @@ function cmdComplete(name, instance) {
 }
 
 function cmdAdvance(name, instance, advancedBy = 'manual') {
-  const manifest = loadYaml(getManifestPath(name));
+  const manifest = loadValidatedManifest(getManifestPath(name));
   const state = readState(name, instance);
   const instanceDir = getInstanceDir(name, instance);
   const currentIdx = findStageIndex(manifest, state.current_stage);
@@ -400,17 +522,29 @@ function cmdAdvance(name, instance, advancedBy = 'manual') {
     process.exit(1);
   }
 
-  if (typeof nextStage.trust_gate === 'number') {
+  // Anti-weakening union (BZ-010): the manifest's number is a floor to raise,
+  // never a ceiling to obey. A stage cannot gate below the CHARTER XI.3 minimum
+  // for what its own declared skills do. The clamp is announced, not silent —
+  // a policy that looks obeyed and is not is worse than one that fails loudly.
+  const gate = effectiveTrustGate(nextStage);
+  if (gate.clamped) {
+    console.log(
+      `  Gate raised: stage '${nextStage.id}' declares trust_gate ${gate.declared === null ? '(none)' : gate.declared} ` +
+      `but lists skill '${gate.binding.skill}' — ${gate.binding.action} needs ${gate.binding.minLevel} ` +
+      `(CHARTER XI.3), so the effective gate is ${gate.effective}. A manifest may tighten a gate, never loosen one.`
+    );
+  }
+  if (typeof nextStage.trust_gate === 'number' || gate.effective > 0) {
     const trustScore = readTrustScore();
     if (trustScore === null) {
-      console.log(`Owner approval required: trust score unavailable (fail closed) for gate ${nextStage.trust_gate}`);
-      state._pending_gate = { stage: nextStage.id, threshold: nextStage.trust_gate };
+      console.log(`Owner approval required: trust score unavailable (fail closed) for gate ${gate.effective}`);
+      state._pending_gate = { stage: nextStage.id, threshold: gate.effective };
       writeState(name, instance, state);
       process.exit(1);
     }
-    if (trustScore < nextStage.trust_gate) {
-      console.log(`Owner approval required: trust ${trustScore} < gate ${nextStage.trust_gate}`);
-      state._pending_gate = { stage: nextStage.id, threshold: nextStage.trust_gate };
+    if (trustScore < gate.effective) {
+      console.log(`Owner approval required: trust ${trustScore} < gate ${gate.effective}`);
+      state._pending_gate = { stage: nextStage.id, threshold: gate.effective };
       writeState(name, instance, state);
       process.exit(1);
     }
@@ -418,7 +552,8 @@ function cmdAdvance(name, instance, advancedBy = 'manual') {
       stage: nextStage.id,
       type: 'auto_approved',
       trust_at_decision: trustScore,
-      gate_threshold: nextStage.trust_gate,
+      gate_threshold: gate.effective,
+      gate_declared: gate.declared,
       timestamp: now(),
       source: 'cli'
     });
@@ -441,14 +576,15 @@ function cmdAdvance(name, instance, advancedBy = 'manual') {
 
   writeState(name, instance, state);
   console.log(`Advanced to stage '${nextStage.id}'`);
-  if (typeof nextStage.trust_gate === 'number') {
-    console.log(`  Trust gate: ${nextStage.trust_gate} (auto-approved at ${readTrustScore()})`);
+  if (typeof nextStage.trust_gate === 'number' || gate.effective > 0) {
+    const declared = gate.clamped ? ` (manifest declared ${gate.declared === null ? 'none' : gate.declared})` : '';
+    console.log(`  Trust gate: ${gate.effective}${declared} (auto-approved at ${readTrustScore()})`);
   }
 }
 
 function cmdApprove(name, instance) {
   const state = readState(name, instance);
-  const manifest = loadYaml(getManifestPath(name));
+  const manifest = loadValidatedManifest(getManifestPath(name));
   const currentIdx = findStageIndex(manifest, state.current_stage);
 
   if (!state._pending_gate) {
@@ -458,7 +594,10 @@ function cmdApprove(name, instance) {
       process.exit(1);
     }
     const nextStage = manifest.stages[nextIdx];
-    if (typeof nextStage.trust_gate !== 'number') {
+    // Same union as cmdAdvance: a stage with no declared gate can still carry
+    // one raised by its own skills, and "no gate declared" must not read as
+    // "nothing to approve" when CHARTER XI.3 says otherwise.
+    if (typeof nextStage.trust_gate !== 'number' && effectiveTrustGate(nextStage).effective === 0) {
       console.log('No pending trust gate to approve');
       process.exit(1);
     }
@@ -471,7 +610,9 @@ function cmdApprove(name, instance) {
     stage: pending ? pending.stage : manifest.stages[currentIdx + 1].id,
     type: 'owner_approval',
     trust_at_decision: trustScore,
-    gate_threshold: pending ? pending.threshold : manifest.stages[currentIdx + 1].trust_gate,
+    gate_threshold: pending
+      ? pending.threshold
+      : effectiveTrustGate(manifest.stages[currentIdx + 1]).effective,
     timestamp: now(),
     source: 'cli'
   });
@@ -526,22 +667,26 @@ function cmdStatus(filterName) {
           timeInStage = hrs > 0 ? `${hrs}h ${mins % 60}m` : `${mins}m`;
         }
 
-        const manifest = loadYaml(getManifestPath(lcName));
-        const idx = findStageIndex(manifest, state.current_stage);
-        const stage = manifest.stages[idx];
-        let gateStatus = 'none';
-        if (stage && typeof stage.trust_gate === 'number') {
-          if (state._pending_gate) gateStatus = 'pending';
-          else {
-            const gd = state.gate_decisions.find(g => g.stage === state.current_stage);
-            gateStatus = gd ? `${gd.type} (${gd.trust_at_decision})` : 'none';
+        let displayStage = state.current_stage;
+        let gateStatus = 'unknown';
+        try {
+          const manifest = loadYaml(getManifestPath(lcName));
+          const idx = findStageIndex(manifest, state.current_stage);
+          const stage = manifest.stages[idx];
+          if (stage) {
+            gateStatus = 'none';
+            if (typeof stage.trust_gate === 'number') {
+              const gd = state.gate_decisions.find(g => g.stage === state.current_stage);
+              if (state._pending_gate) gateStatus = 'pending';
+              else if (gd) gateStatus = `${gd.type} (${gd.trust_at_decision})`;
+            }
+            if (idx === manifest.stages.length - 1 && state.stages.every(s => s.completed_at !== null)) {
+              displayStage = 'COMPLETE';
+            }
           }
+        } catch (error) {
+          console.error(`Cannot read lifecycle manifest for '${lcName}': ${error.message}`);
         }
-
-        const allCompleted = state.stages.every(s => s.completed_at !== null);
-        const isLast = idx === manifest.stages.length - 1;
-        const displayStage = allCompleted && isLast ? 'COMPLETE' : state.current_stage;
-
         rows.push({ lifecycle: lcName, instance: inst, stage: displayStage, timeInStage, gateStatus });
       } catch {}
     }
@@ -560,7 +705,7 @@ function cmdStatus(filterName) {
 }
 
 function cmdSkipTo(name, instance, targetStageId) {
-  const manifest = loadYaml(getManifestPath(name));
+  const manifest = loadValidatedManifest(getManifestPath(name));
   const state = readState(name, instance);
   const currentIdx = findStageIndex(manifest, state.current_stage);
   const targetIdx = findStageIndex(manifest, targetStageId);
@@ -591,7 +736,7 @@ function cmdSkipTo(name, instance, targetStageId) {
 }
 
 function cmdForceComplete(name, instance) {
-  const manifest = loadYaml(getManifestPath(name));
+  const manifest = loadValidatedManifest(getManifestPath(name));
   const state = readState(name, instance);
   const instanceDir = getInstanceDir(name, instance);
   const currentIdx = findStageIndex(manifest, state.current_stage);
@@ -631,9 +776,10 @@ function cmdArtifacts(name, instance) {
   }
 }
 
-const [,, command, ...args] = process.argv;
+function main() {
+  const [,, command, ...args] = process.argv;
 
-switch (command) {
+  switch (command) {
   case 'start':
     if (args.length < 2) { console.log('Usage: lifecycle-engine.cjs start {name} {instance}'); process.exit(1); }
     cmdStart(args[0], args[1]);
@@ -668,4 +814,16 @@ switch (command) {
   default:
     console.log('Usage: lifecycle-engine.cjs {start|complete|advance|approve|status|artifacts|skip-to|force-complete} [args...]');
     process.exit(1);
+  }
 }
+
+if (require.main === module) {
+  try {
+    main();
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
+}
+
+module.exports = { evaluateCriterion, evaluateCriteria, loadYaml, MAX_CRITERION_BYTES };

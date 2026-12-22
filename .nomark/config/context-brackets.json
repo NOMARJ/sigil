@@ -1,0 +1,33 @@
+{
+  "brackets": [
+    {
+      "name": "FRESH",
+      "min_exchange": 0,
+      "max_exchange": 15,
+      "rules": []
+    },
+    {
+      "name": "MODERATE",
+      "min_exchange": 16,
+      "max_exchange": 25,
+      "rules": ["terse_responses", "skip_rereads", "frequent_checkpoints"]
+    },
+    {
+      "name": "DEPLETED",
+      "min_exchange": 26,
+      "max_exchange": 35,
+      "rules": ["current_story_only", "single_sentence_updates", "write_state_dump"]
+    },
+    {
+      "name": "CRITICAL",
+      "min_exchange": 36,
+      "max_exchange": 999,
+      "rules": ["auto_relay"]
+    }
+  ],
+  "drift_multiplier": {
+    "enabled": true,
+    "threshold": 7,
+    "shift": -5
+  }
+}

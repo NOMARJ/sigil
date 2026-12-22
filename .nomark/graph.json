@@ -2,7 +2,7 @@
   "version": 1,
   "$schema": "nomark-graph-v1",
   "description": "Traceability graph: Epic \u2192 Feature \u2192 Story \u2192 Session \u2192 Decision \u2192 Commit. Auto-maintained by session-end hook and /memory save.",
-  "last_rebuilt": "2026-06-12T20:07:39.717681",
+  "last_rebuilt": "2026-12-23T09:39:50.507973",
   "nodes": {
     "EP-001": {
       "type": "epic",
@@ -27,6 +27,30 @@
       "title": "Brand & Identity System",
       "status": "ACTIVE",
       "target": "Q2 2026"
+    },
+    "EP-005": {
+      "type": "epic",
+      "title": "Trust Engine Foundation",
+      "status": "PLANNED",
+      "target": "Q3 2026"
+    },
+    "EP-006": {
+      "type": "epic",
+      "title": "Instruction Surface Sealing + Drift Watch",
+      "status": "PLANNED",
+      "target": "Q3 2026"
+    },
+    "EP-007": {
+      "type": "epic",
+      "title": "Enterprise Trust Control Plane",
+      "status": "PLANNED",
+      "target": "Q4 2026"
+    },
+    "EP-008": {
+      "type": "epic",
+      "title": "Runtime Trust Enforcement",
+      "status": "FUTURE",
+      "target": "2027"
     },
     "F-001": {
       "type": "feature",
@@ -60,63 +84,186 @@
       "shipped": "",
       "prd": ""
     },
-    "STORY-001": {
+    "F-007": {
+      "type": "feature",
+      "title": "Launch Readiness Remediation",
+      "status": "PLANNED",
+      "started": "2026-06-08",
+      "shipped": "",
+      "prd": ""
+    },
+    "F-012": {
+      "type": "feature",
+      "title": "Trust Certificate Generation",
+      "status": "PLANNED",
+      "started": "",
+      "shipped": "",
+      "prd": ""
+    },
+    "F-013": {
+      "type": "feature",
+      "title": "Multidimensional Trust Score",
+      "status": "PLANNED",
+      "started": "",
+      "shipped": "",
+      "prd": ""
+    },
+    "F-014": {
+      "type": "feature",
+      "title": "Instruction Surface Scanner",
+      "status": "PLANNED",
+      "started": "",
+      "shipped": "",
+      "prd": ""
+    },
+    "F-015": {
+      "type": "feature",
+      "title": "Sigil Seal",
+      "status": "PLANNED",
+      "started": "",
+      "shipped": "",
+      "prd": ""
+    },
+    "F-016": {
+      "type": "feature",
+      "title": "Sigil Watch",
+      "status": "PLANNED",
+      "started": "",
+      "shipped": "",
+      "prd": ""
+    },
+    "F-017": {
+      "type": "feature",
+      "title": "Enterprise Trust Policy",
+      "status": "PLANNED",
+      "started": "",
+      "shipped": "",
+      "prd": ""
+    },
+    "F-018": {
+      "type": "feature",
+      "title": "Evidence Pack Export",
+      "status": "PLANNED",
+      "started": "",
+      "shipped": "",
+      "prd": ""
+    },
+    "F-019": {
+      "type": "feature",
+      "title": "Trust Graph UI",
+      "status": "PLANNED",
+      "started": "",
+      "shipped": "",
+      "prd": ""
+    },
+    "F-020": {
+      "type": "feature",
+      "title": "Runtime Permission Guard",
+      "status": "FUTURE",
+      "started": "",
+      "shipped": "",
+      "prd": ""
+    },
+    "F-021": {
+      "type": "feature",
+      "title": "Agent Trust Attestation",
+      "status": "FUTURE",
+      "started": "",
+      "shipped": "",
+      "prd": ""
+    },
+    "F-003/STORY-200": {
+      "type": "story",
+      "title": "Remove tracked production env surface",
+      "status": "DONE",
+      "linear_id": "",
+      "raw_id": "STORY-200"
+    },
+    "F-003/STORY-201": {
+      "type": "story",
+      "title": "Remove fake dashboard auth and API key assumptions",
+      "status": "DONE",
+      "linear_id": "",
+      "raw_id": "STORY-201"
+    },
+    "F-003/STORY-202": {
+      "type": "story",
+      "title": "Route Pro dashboard actions through authenticated API helper",
+      "status": "DONE",
+      "linear_id": "",
+      "raw_id": "STORY-202"
+    },
+    "F-003/STORY-203": {
+      "type": "story",
+      "title": "Fail closed for sandbox, billing, WebSockets, and reviewer mutations",
+      "status": "DONE",
+      "linear_id": "",
+      "raw_id": "STORY-203"
+    },
+    "F-003/STORY-204": {
+      "type": "story",
+      "title": "Repair release/package false-green surfaces",
+      "status": "DONE",
+      "linear_id": "",
+      "raw_id": "STORY-204"
+    },
+    "F-003/STORY-001": {
       "type": "story",
       "title": "Define Sigil Policy YAML Schema",
       "status": "DONE",
       "linear_id": "",
       "raw_id": "STORY-001"
     },
-    "STORY-002": {
+    "F-003/STORY-002": {
       "type": "story",
       "title": "`sigil policy generate` \u2014 Auto-Generate Policies from Scan Results",
       "status": "DONE",
       "linear_id": "",
       "raw_id": "STORY-002"
     },
-    "STORY-003": {
+    "F-003/STORY-003": {
       "type": "story",
       "title": "Add Phase 10 \u2014 Inference Security Detection (Rust CLI)",
       "status": "DONE",
       "linear_id": "",
       "raw_id": "STORY-003"
     },
-    "STORY-004": {
+    "F-003/STORY-004": {
       "type": "story",
       "title": "Add Phases 7-8 to Rust CLI (Prompt Injection & Skill Security)",
       "status": "DONE",
       "linear_id": "",
       "raw_id": "STORY-004"
     },
-    "STORY-005": {
+    "F-003/STORY-005": {
       "type": "story",
       "title": "`sigil run` \u2014 Sandboxed Execution with Policy Enforcement",
       "status": "DONE",
       "linear_id": "",
       "raw_id": "STORY-005"
     },
-    "STORY-006": {
+    "F-003/STORY-006": {
       "type": "story",
       "title": "Credential Provider System",
       "status": "DONE",
       "linear_id": "",
       "raw_id": "STORY-006"
     },
-    "STORY-007": {
+    "F-003/STORY-007": {
       "type": "story",
       "title": "`sigil safe-run` \u2014 Scan + Sandbox in One Command",
       "status": "DONE",
       "linear_id": "",
       "raw_id": "STORY-007"
     },
-    "STORY-008": {
+    "F-003/STORY-008": {
       "type": "story",
       "title": "`sigil sbom` \u2014 Software Bill of Materials Generation",
       "status": "DONE",
       "linear_id": "",
       "raw_id": "STORY-008"
     },
-    "STORY-009": {
+    "F-003/STORY-009": {
       "type": "story",
       "title": "Claude Code Skills \u2014 `/fix-finding` and `/generate-policy`",
       "status": "DONE",
@@ -458,6 +605,27 @@
       "status": "TODO",
       "linear_id": "",
       "raw_id": "US-112"
+    },
+    "F-010/STORY-205": {
+      "type": "story",
+      "title": "Production hardening sweep (2026-06-13)",
+      "status": "TODO",
+      "linear_id": "",
+      "raw_id": "STORY-205"
+    },
+    "F-010/STORY-206": {
+      "type": "story",
+      "title": "Remaining release hardening pass (2026-06-14)",
+      "status": "TODO",
+      "linear_id": "",
+      "raw_id": "STORY-206"
+    },
+    "F-010/STORY-207": {
+      "type": "story",
+      "title": "Residual hardening burn-down (2026-06-14)",
+      "status": "TODO",
+      "linear_id": "",
+      "raw_id": "STORY-207"
     },
     "commit:1ccaaf8": {
       "type": "commit",
@@ -2075,6 +2243,522 @@
       "hash": "ccf32db",
       "message": "chore: normalize Unicode in graph.json \u2014 replace encoded chars with proper UTF-8",
       "date": "2026-06-12T20:07:15+10:00"
+    },
+    "commit:56ba48f": {
+      "type": "commit",
+      "hash": "56ba48f",
+      "message": "Clear CI lint failures and high or critical npm advisories (#192)",
+      "date": "2026-12-23T08:46:16+10:00"
+    },
+    "commit:53fc6e9": {
+      "type": "commit",
+      "hash": "53fc6e9",
+      "message": "Stop pointing installs at names NOMARK does not own (#191)",
+      "date": "2026-12-23T08:45:38+10:00"
+    },
+    "commit:5b37972": {
+      "type": "commit",
+      "hash": "5b37972",
+      "message": "Make the CLI and the API agree on scan, report and threat-lookup requests (#188)",
+      "date": "2026-10-09T18:08:19+11:00"
+    },
+    "commit:8c5e0c9": {
+      "type": "commit",
+      "hash": "8c5e0c9",
+      "message": "Stop sigil pip and sigil npm running package code by default (#189)",
+      "date": "2026-10-09T15:37:08+11:00"
+    },
+    "commit:577aee2": {
+      "type": "commit",
+      "hash": "577aee2",
+      "message": "Update the MCP server's SDK and proxy-addr to fixed releases",
+      "date": "2026-10-08T14:29:51Z"
+    },
+    "commit:7484a7d": {
+      "type": "commit",
+      "hash": "7484a7d",
+      "message": "Describe the Rust CLI's install and setup in the user docs (#183)",
+      "date": "2026-10-05T19:18:27+10:00"
+    },
+    "commit:1b4a9ac": {
+      "type": "commit",
+      "hash": "1b4a9ac",
+      "message": "Repair self-scan dependencies and preserve dashboard tooling behavior (#186)",
+      "date": "2026-10-05T19:18:00+10:00"
+    },
+    "commit:ceb50ee": {
+      "type": "commit",
+      "hash": "ceb50ee",
+      "message": "NOM-884 handle invoice.paid webhook event (F-003 US-003) (#133)",
+      "date": "2026-10-05T19:17:03+10:00"
+    },
+    "commit:f0a28e4": {
+      "type": "commit",
+      "hash": "f0a28e4",
+      "message": "feat(NOM-884): LAUNCH-003/004/005 DONE, known-risks & deployment-runbook updated (#132)",
+      "date": "2026-10-05T19:16:46+10:00"
+    },
+    "commit:1074c39": {
+      "type": "commit",
+      "hash": "1074c39",
+      "message": "docs(F-003): US-003 test-mode webhook audit re-attempt 2026-06-21 \u2014 operator-gated (NOM-884) (#128)",
+      "date": "2026-10-05T19:16:27+10:00"
+    },
+    "commit:4d9f2b1": {
+      "type": "commit",
+      "hash": "4d9f2b1",
+      "message": "Stop sigil install from truncating its own binary (#180)",
+      "date": "2026-09-28T08:38:45+10:00"
+    },
+    "commit:a6692a6": {
+      "type": "commit",
+      "hash": "a6692a6",
+      "message": "Harden the release side-workflows: SBOM draft guard, Homebrew formula, npm input, crate contents (#177)",
+      "date": "2026-09-27T21:54:54+10:00"
+    },
+    "commit:2babe56": {
+      "type": "commit",
+      "hash": "2babe56",
+      "message": "NOM-620: US-230 Day 0 Foundation \u2014 BLOCKED (operator-gated) (#127)",
+      "date": "2026-09-27T19:43:49+10:00"
+    },
+    "commit:a8d8722": {
+      "type": "commit",
+      "hash": "a8d8722",
+      "message": "Add a Tag Release workflow for when git cannot push the tag (#176)",
+      "date": "2026-09-27T19:40:47+10:00"
+    },
+    "commit:1cd51e0": {
+      "type": "commit",
+      "hash": "1cd51e0",
+      "message": "Record the v1.3.7 release benchmark (#175)",
+      "date": "2026-09-27T19:04:08+10:00"
+    },
+    "commit:0b5a121": {
+      "type": "commit",
+      "hash": "0b5a121",
+      "message": "Release v1.3.7 (#174)",
+      "date": "2026-09-27T18:38:18+10:00"
+    },
+    "commit:b791dc5": {
+      "type": "commit",
+      "hash": "b791dc5",
+      "message": "Fix the invalid PyPI publish workflow and lint every workflow in CI (#173)",
+      "date": "2026-09-27T17:46:14+10:00"
+    },
+    "commit:059cc08": {
+      "type": "commit",
+      "hash": "059cc08",
+      "message": "Cut clean-MCP-server false positives; correlation chains read names as values (#172)",
+      "date": "2026-09-27T14:55:28+10:00"
+    },
+    "commit:35c0155": {
+      "type": "commit",
+      "hash": "35c0155",
+      "message": "Close the remaining SkillSpector gaps and cut clean-MCP-server false positives (#168)",
+      "date": "2026-09-26T13:44:34+10:00"
+    },
+    "commit:3982aa6": {
+      "type": "commit",
+      "hash": "3982aa6",
+      "message": "Beat SkillSpector head-to-head: coverage, false positives, usability, customisation, enterprise (#167)",
+      "date": "2026-09-25T08:05:25+10:00"
+    },
+    "commit:dc82a94": {
+      "type": "commit",
+      "hash": "dc82a94",
+      "message": "Separate enforcement from the report label, and catch three from-import forms (#166)",
+      "date": "2026-09-06T05:40:50+10:00"
+    },
+    "commit:95d5dd2": {
+      "type": "commit",
+      "hash": "95d5dd2",
+      "message": "Three correctness fixes: INSTALL-006's behaviour, a false module doc, and sigil diff across a version bump (#165)",
+      "date": "2026-09-05T21:31:45+10:00"
+    },
+    "commit:b41325d": {
+      "type": "commit",
+      "hash": "b41325d",
+      "message": "Take the density term over first-party score, not total score (#164)",
+      "date": "2026-09-05T06:52:58+10:00"
+    },
+    "commit:ffc15d6": {
+      "type": "commit",
+      "hash": "ffc15d6",
+      "message": "Make the action term agree with first_party_score about secondary paths (#162)",
+      "date": "2026-09-04T16:51:34+10:00"
+    },
+    "commit:f7a620f": {
+      "type": "commit",
+      "hash": "f7a620f",
+      "message": "fix(api): point Enterprise enquiries at enterprise@sigilsec.ai (#163)",
+      "date": "2026-09-04T16:43:19+10:00"
+    },
+    "commit:57085ed": {
+      "type": "commit",
+      "hash": "57085ed",
+      "message": "Replace the fitted figures with the measured ones (#161)",
+      "date": "2026-09-04T15:04:48+10:00"
+    },
+    "commit:cc3b219": {
+      "type": "commit",
+      "hash": "cc3b219",
+      "message": "fix(api): drop unimplemented SSO from the plan catalogue; date Shai-Hulud to 2025 (#159)",
+      "date": "2026-09-04T13:16:31+10:00"
+    },
+    "commit:05226b4": {
+      "type": "commit",
+      "hash": "05226b4",
+      "message": "Recalibrate the HIGH verdict on measured distributions, and enforce version alignment in CI (#160)",
+      "date": "2026-09-04T08:01:58+10:00"
+    },
+    "commit:203d150": {
+      "type": "commit",
+      "hash": "203d150",
+      "message": "Precision, skills, speed, measurement and distribution: recall up at every threshold, zero clean-package CRITICAL verdicts (#157)",
+      "date": "2026-09-04T05:24:41+10:00"
+    },
+    "commit:9b2f746": {
+      "type": "commit",
+      "hash": "9b2f746",
+      "message": "Marketplace validation gate on PRs + website change monitoring queue (#158)",
+      "date": "2026-09-03T21:51:07+10:00"
+    },
+    "commit:c7771d2": {
+      "type": "commit",
+      "hash": "c7771d2",
+      "message": "prism-scanner review: host residue, install-script links, 66 rules, dist/ and oversized-file scanning, grades, pip wrapper (#156)",
+      "date": "2026-09-03T15:02:06+10:00"
+    },
+    "commit:4bb7778": {
+      "type": "commit",
+      "hash": "4bb7778",
+      "message": "Implement all seven Ghidra lessons and the four incidental defects (#155)",
+      "date": "2026-08-31T07:26:57+10:00"
+    },
+    "commit:76e2de5": {
+      "type": "commit",
+      "hash": "76e2de5",
+      "message": "docs: research note on what Sigil can adopt from Ghidra (#154)",
+      "date": "2026-08-31T05:46:28+10:00"
+    },
+    "commit:dd142bc": {
+      "type": "commit",
+      "hash": "dd142bc",
+      "message": "style: satisfy rustfmt and ruff format after audit merge (#153)",
+      "date": "2026-08-30T17:04:58+10:00"
+    },
+    "commit:8589e56": {
+      "type": "commit",
+      "hash": "8589e56",
+      "message": "fix: cold-start audit \u2014 all 21 findings (4 blocking, 6 major, 11 minor) (#152)",
+      "date": "2026-08-30T16:52:48+10:00"
+    },
+    "commit:8cfccc0": {
+      "type": "commit",
+      "hash": "8cfccc0",
+      "message": "ci: add dispatchable cleanup for assetless releases and their tags (#151)",
+      "date": "2026-08-30T14:48:14+10:00"
+    },
+    "commit:929aea1": {
+      "type": "commit",
+      "hash": "929aea1",
+      "message": "ci: switch npm publishing to Trusted Publishing (OIDC) (#150)",
+      "date": "2026-08-30T14:10:13+10:00"
+    },
+    "commit:064188f": {
+      "type": "commit",
+      "hash": "064188f",
+      "message": "ci: add dispatchable npm publish workflow for existing release tags (#149)",
+      "date": "2026-08-30T13:37:09+10:00"
+    },
+    "commit:24ea3f9": {
+      "type": "commit",
+      "hash": "24ea3f9",
+      "message": "fix(release): fail fast when a web-published release already exists; bump 1.3.5 (#148)",
+      "date": "2026-08-30T07:43:48+10:00"
+    },
+    "commit:be6faf5": {
+      "type": "commit",
+      "hash": "be6faf5",
+      "message": "fix(forge): survive JSON-null fields in public_scans rows on /forge/search (#147)",
+      "date": "2026-08-30T04:52:59+10:00"
+    },
+    "commit:33e7b5c": {
+      "type": "commit",
+      "hash": "33e7b5c",
+      "message": "fix(release): draft-then-publish release flow for immutable releases; bump 1.3.4 (#146)",
+      "date": "2026-08-30T04:28:51+10:00"
+    },
+    "commit:cded6ba": {
+      "type": "commit",
+      "hash": "cded6ba",
+      "message": "fix(release): move embedded packs into the crate for cargo publish; bump 1.3.3 (#145)",
+      "date": "2026-08-29T20:16:31+10:00"
+    },
+    "commit:d518086": {
+      "type": "commit",
+      "hash": "d518086",
+      "message": "fix(release): build linux-arm64 natively on the arm runner; bump 1.3.2 (#144)",
+      "date": "2026-08-29T18:26:05+10:00"
+    },
+    "commit:3c39f10": {
+      "type": "commit",
+      "hash": "3c39f10",
+      "message": "fix(release): vendor OpenSSL for aarch64-linux cross build; bump 1.3.1 (#143)",
+      "date": "2026-08-29T16:23:56+10:00"
+    },
+    "commit:3058497": {
+      "type": "commit",
+      "hash": "3058497",
+      "message": "fix(api): add sentry-sdk to requirements.lock so the image actually has it (#142)",
+      "date": "2026-08-29T10:42:49+10:00"
+    },
+    "commit:64e44b6": {
+      "type": "commit",
+      "hash": "64e44b6",
+      "message": "fix(deploy): roll container apps directly after image push (#141)",
+      "date": "2026-08-29T10:08:44+10:00"
+    },
+    "commit:b504325": {
+      "type": "commit",
+      "hash": "b504325",
+      "message": "chore(NOM-616): mark brief complete, record DONE in progress.md (#129)",
+      "date": "2026-08-28T17:24:15+10:00"
+    },
+    "commit:dc7e683": {
+      "type": "commit",
+      "hash": "dc7e683",
+      "message": "fix(deps): patch HIGH OSV advisories in dashboard and plugin lockfiles (#140)",
+      "date": "2026-08-28T17:23:40+10:00"
+    },
+    "commit:61306ae": {
+      "type": "commit",
+      "hash": "61306ae",
+      "message": "fix(launch): remove Stripe IDs, true-up privacy claims, honest FP framing (#139)",
+      "date": "2026-08-28T16:32:52+10:00"
+    },
+    "commit:0f73627": {
+      "type": "commit",
+      "hash": "0f73627",
+      "message": "feat(docs): complete deployment and rollback runbooks (LAUNCH-005) (#134)",
+      "date": "2026-08-15T06:10:55+10:00"
+    },
+    "commit:29557f9": {
+      "type": "commit",
+      "hash": "29557f9",
+      "message": "fix(NOM-615): drain stale cursor before rollback in _MssqlStore.upsert (#135)",
+      "date": "2026-08-15T05:46:54+10:00"
+    },
+    "commit:6afd0e8": {
+      "type": "commit",
+      "hash": "6afd0e8",
+      "message": "feat(billing): test-mode Stripe webhook support (NOM-884 US-003) (#136)",
+      "date": "2026-08-15T05:46:21+10:00"
+    },
+    "commit:a96807d": {
+      "type": "commit",
+      "hash": "a96807d",
+      "message": "feat(cli): native hook + setup subcommands, automated MCP publish (#138)",
+      "date": "2026-08-07T05:28:26+10:00"
+    },
+    "commit:44fc3b9": {
+      "type": "commit",
+      "hash": "44fc3b9",
+      "message": "Make Sigil the default security layer for AI integrations (#137)",
+      "date": "2026-08-07T04:50:27+10:00"
+    },
+    "commit:49b37ef": {
+      "type": "commit",
+      "hash": "49b37ef",
+      "message": "fix(api): stop /forge search full-scanning public_scans (P1 root cause)",
+      "date": "2026-07-20T08:00:48+10:00"
+    },
+    "commit:87a4c63": {
+      "type": "commit",
+      "hash": "87a4c63",
+      "message": "perf(api): drop no-op dedup window from /registry/{ecosystem}",
+      "date": "2026-07-19T21:27:58+10:00"
+    },
+    "commit:8e7e635": {
+      "type": "commit",
+      "hash": "8e7e635",
+      "message": "fix(api): keep stats updaters off the clustered index (P1 follow-on)",
+      "date": "2026-07-19T20:47:57+10:00"
+    },
+    "commit:7fc14d0": {
+      "type": "commit",
+      "hash": "7fc14d0",
+      "message": "perf(db): covering index for /registry/{ecosystem} dedup queries (008)",
+      "date": "2026-07-19T18:32:41+10:00"
+    },
+    "commit:fbd02ba": {
+      "type": "commit",
+      "hash": "fbd02ba",
+      "message": "fix(ci): unwrap pack-loader Results in corpus tests, ruff-format test_scan.py",
+      "date": "2026-07-19T18:19:17+10:00"
+    },
+    "commit:d503159": {
+      "type": "commit",
+      "hash": "d503159",
+      "message": "perf(api): dedup and paginate /registry/{ecosystem} in SQL (approved follow-up)",
+      "date": "2026-07-19T18:05:12+10:00"
+    },
+    "commit:b607ef9": {
+      "type": "commit",
+      "hash": "b607ef9",
+      "message": "perf(api): stop reading LOB columns in registry search list view",
+      "date": "2026-07-19T17:51:00+10:00"
+    },
+    "commit:7ad10c5": {
+      "type": "commit",
+      "hash": "7ad10c5",
+      "message": "fix(api): exempt health probes from global rate limiter, key on real client IP",
+      "date": "2026-07-19T16:21:20+10:00"
+    },
+    "commit:6c06551": {
+      "type": "commit",
+      "hash": "6c06551",
+      "message": "NOM-000: trigger deploy via api docs touch",
+      "date": "2026-07-19T06:11:52Z"
+    },
+    "commit:6becf9d": {
+      "type": "commit",
+      "hash": "6becf9d",
+      "message": "NOM-000: trigger emergency redeploy for API timeout incident",
+      "date": "2026-07-19T06:10:00Z"
+    },
+    "commit:88fbc72": {
+      "type": "commit",
+      "hash": "88fbc72",
+      "message": "NOM-000: harden scan path timeout fallbacks",
+      "date": "2026-07-18T23:47:09Z"
+    },
+    "commit:36109eb": {
+      "type": "commit",
+      "hash": "36109eb",
+      "message": "docs: update Sigil solution toward trust engine",
+      "date": "2026-07-07T05:49:07+10:00"
+    },
+    "commit:3c3f23c": {
+      "type": "commit",
+      "hash": "3c3f23c",
+      "message": "feat(corpus): LOLBin & reverse-shell signature packs from GTFOBins / LOLBAS / revshells (#130)",
+      "date": "2026-06-25T18:35:46+10:00"
+    },
+    "commit:2bbc34c": {
+      "type": "commit",
+      "hash": "2bbc34c",
+      "message": "fix(corpus): make pack signing failures fatal (NOM-616) (#131)",
+      "date": "2026-06-25T18:34:53+10:00"
+    },
+    "commit:91afb99": {
+      "type": "commit",
+      "hash": "91afb99",
+      "message": "dispatch: NOM-620 brief from Linear",
+      "date": "2026-06-15T20:45:51+10:00"
+    },
+    "commit:3961569": {
+      "type": "commit",
+      "hash": "3961569",
+      "message": "NOM-616: make pack signature verification failures alertable (#126)",
+      "date": "2026-06-15T17:12:21+10:00"
+    },
+    "commit:80f959d": {
+      "type": "commit",
+      "hash": "80f959d",
+      "message": "dispatch: NOM-616 brief from Linear",
+      "date": "2026-06-15T16:18:46+10:00"
+    },
+    "commit:b2f66fc": {
+      "type": "commit",
+      "hash": "b2f66fc",
+      "message": "dispatch: NOM-884 brief from Linear",
+      "date": "2026-06-15T14:47:12+10:00"
+    },
+    "commit:ac4ffbf": {
+      "type": "commit",
+      "hash": "ac4ffbf",
+      "message": "harden docker and gradle workflows for immutable tags and basic caching",
+      "date": "2026-06-15T10:47:48+10:00"
+    },
+    "commit:e3b50fa": {
+      "type": "commit",
+      "hash": "e3b50fa",
+      "message": "fix release hardening regression scope",
+      "date": "2026-06-14T15:04:11+10:00"
+    },
+    "commit:d03fc77": {
+      "type": "commit",
+      "hash": "d03fc77",
+      "message": "format hardening python tests",
+      "date": "2026-06-14T14:58:27+10:00"
+    },
+    "commit:8e17674": {
+      "type": "commit",
+      "hash": "8e17674",
+      "message": "harden release and dependency paths",
+      "date": "2026-06-14T14:46:52+10:00"
+    },
+    "commit:54dfdd0": {
+      "type": "commit",
+      "hash": "54dfdd0",
+      "message": "docs record release hardening evidence",
+      "date": "2026-06-14T13:52:08+10:00"
+    },
+    "commit:9f3de3c": {
+      "type": "commit",
+      "hash": "9f3de3c",
+      "message": "test infra deploy output hardening",
+      "date": "2026-06-14T13:43:18+10:00"
+    },
+    "commit:e1c4105": {
+      "type": "commit",
+      "hash": "e1c4105",
+      "message": "fix production migration drift workflow",
+      "date": "2026-06-14T13:33:03+10:00"
+    },
+    "commit:fa88d65": {
+      "type": "commit",
+      "hash": "fa88d65",
+      "message": "fix remaining release hardening risks",
+      "date": "2026-06-14T13:28:28+10:00"
+    },
+    "commit:f1e194d": {
+      "type": "commit",
+      "hash": "f1e194d",
+      "message": "fix pro workflow self trigger",
+      "date": "2026-06-13T11:25:20+10:00"
+    },
+    "commit:c4db984": {
+      "type": "commit",
+      "hash": "c4db984",
+      "message": "fix CI test scope and pro coverage job",
+      "date": "2026-06-13T11:24:32+10:00"
+    },
+    "commit:4cc9535": {
+      "type": "commit",
+      "hash": "4cc9535",
+      "message": "fix CI and production migrations",
+      "date": "2026-06-13T11:18:24+10:00"
+    },
+    "commit:fdbae3b": {
+      "type": "commit",
+      "hash": "fdbae3b",
+      "message": "fix production hardening pass blockers",
+      "date": "2026-06-13T11:07:22+10:00"
+    },
+    "commit:3827ff4": {
+      "type": "commit",
+      "hash": "3827ff4",
+      "message": "fix(ci): robust JSON parsing, Linux ARM64 builds, release asset validation",
+      "date": "2026-06-13T10:15:47+10:00"
+    },
+    "commit:dc451f6": {
+      "type": "commit",
+      "hash": "dc451f6",
+      "message": "fix dashboard auth and docs routes",
+      "date": "2026-06-12T23:32:44+10:00"
     }
   },
   "edges": [
@@ -2121,6 +2805,131 @@
     {
       "from": "EP-004",
       "to": "F-006",
+      "rel": "contains"
+    },
+    {
+      "from": "EP-005",
+      "to": "F-011",
+      "rel": "contains"
+    },
+    {
+      "from": "EP-005",
+      "to": "F-012",
+      "rel": "contains"
+    },
+    {
+      "from": "EP-005",
+      "to": "F-013",
+      "rel": "contains"
+    },
+    {
+      "from": "EP-006",
+      "to": "F-014",
+      "rel": "contains"
+    },
+    {
+      "from": "EP-006",
+      "to": "F-015",
+      "rel": "contains"
+    },
+    {
+      "from": "EP-006",
+      "to": "F-016",
+      "rel": "contains"
+    },
+    {
+      "from": "EP-007",
+      "to": "F-017",
+      "rel": "contains"
+    },
+    {
+      "from": "EP-007",
+      "to": "F-018",
+      "rel": "contains"
+    },
+    {
+      "from": "EP-007",
+      "to": "F-019",
+      "rel": "contains"
+    },
+    {
+      "from": "EP-008",
+      "to": "F-020",
+      "rel": "contains"
+    },
+    {
+      "from": "EP-008",
+      "to": "F-021",
+      "rel": "contains"
+    },
+    {
+      "from": "F-003",
+      "to": "F-003/STORY-200",
+      "rel": "contains"
+    },
+    {
+      "from": "F-003",
+      "to": "F-003/STORY-201",
+      "rel": "contains"
+    },
+    {
+      "from": "F-003",
+      "to": "F-003/STORY-202",
+      "rel": "contains"
+    },
+    {
+      "from": "F-003",
+      "to": "F-003/STORY-203",
+      "rel": "contains"
+    },
+    {
+      "from": "F-003",
+      "to": "F-003/STORY-204",
+      "rel": "contains"
+    },
+    {
+      "from": "F-003",
+      "to": "F-003/STORY-001",
+      "rel": "contains"
+    },
+    {
+      "from": "F-003",
+      "to": "F-003/STORY-002",
+      "rel": "contains"
+    },
+    {
+      "from": "F-003",
+      "to": "F-003/STORY-003",
+      "rel": "contains"
+    },
+    {
+      "from": "F-003",
+      "to": "F-003/STORY-004",
+      "rel": "contains"
+    },
+    {
+      "from": "F-003",
+      "to": "F-003/STORY-005",
+      "rel": "contains"
+    },
+    {
+      "from": "F-003",
+      "to": "F-003/STORY-006",
+      "rel": "contains"
+    },
+    {
+      "from": "F-003",
+      "to": "F-003/STORY-007",
+      "rel": "contains"
+    },
+    {
+      "from": "F-003",
+      "to": "F-003/STORY-008",
+      "rel": "contains"
+    },
+    {
+      "from": "F-003",
+      "to": "F-003/STORY-009",
       "rel": "contains"
     },
     {
@@ -2411,6 +3220,21 @@
     {
       "from": "F-009",
       "to": "F-009/US-112",
+      "rel": "contains"
+    },
+    {
+      "from": "F-010",
+      "to": "F-010/STORY-205",
+      "rel": "contains"
+    },
+    {
+      "from": "F-010",
+      "to": "F-010/STORY-206",
+      "rel": "contains"
+    },
+    {
+      "from": "F-010",
+      "to": "F-010/STORY-207",
       "rel": "contains"
     },
     {
@@ -3112,6 +3936,126 @@
       "from": "commit:ccf32db",
       "to": "F-8",
       "rel": "contributes_to"
+    },
+    {
+      "from": "F-003/US-003",
+      "to": "commit:ceb50ee",
+      "rel": "shipped_by"
+    },
+    {
+      "from": "F-007/US-003",
+      "to": "commit:ceb50ee",
+      "rel": "shipped_by"
+    },
+    {
+      "from": "commit:ceb50ee",
+      "to": "F-003",
+      "rel": "contributes_to"
+    },
+    {
+      "from": "commit:ceb50ee",
+      "to": "NOM-884",
+      "rel": "resolves"
+    },
+    {
+      "from": "commit:f0a28e4",
+      "to": "NOM-884",
+      "rel": "resolves"
+    },
+    {
+      "from": "F-003/US-003",
+      "to": "commit:1074c39",
+      "rel": "shipped_by"
+    },
+    {
+      "from": "F-007/US-003",
+      "to": "commit:1074c39",
+      "rel": "shipped_by"
+    },
+    {
+      "from": "commit:1074c39",
+      "to": "F-003",
+      "rel": "contributes_to"
+    },
+    {
+      "from": "commit:1074c39",
+      "to": "NOM-884",
+      "rel": "resolves"
+    },
+    {
+      "from": "US-230",
+      "to": "commit:2babe56",
+      "rel": "shipped_by"
+    },
+    {
+      "from": "commit:2babe56",
+      "to": "NOM-620",
+      "rel": "resolves"
+    },
+    {
+      "from": "commit:b504325",
+      "to": "NOM-616",
+      "rel": "resolves"
+    },
+    {
+      "from": "commit:29557f9",
+      "to": "NOM-615",
+      "rel": "resolves"
+    },
+    {
+      "from": "F-003/US-003",
+      "to": "commit:6afd0e8",
+      "rel": "shipped_by"
+    },
+    {
+      "from": "F-007/US-003",
+      "to": "commit:6afd0e8",
+      "rel": "shipped_by"
+    },
+    {
+      "from": "commit:6afd0e8",
+      "to": "NOM-884",
+      "rel": "resolves"
+    },
+    {
+      "from": "commit:6c06551",
+      "to": "NOM-000",
+      "rel": "resolves"
+    },
+    {
+      "from": "commit:6becf9d",
+      "to": "NOM-000",
+      "rel": "resolves"
+    },
+    {
+      "from": "commit:88fbc72",
+      "to": "NOM-000",
+      "rel": "resolves"
+    },
+    {
+      "from": "commit:2bbc34c",
+      "to": "NOM-616",
+      "rel": "resolves"
+    },
+    {
+      "from": "commit:91afb99",
+      "to": "NOM-620",
+      "rel": "resolves"
+    },
+    {
+      "from": "commit:3961569",
+      "to": "NOM-616",
+      "rel": "resolves"
+    },
+    {
+      "from": "commit:80f959d",
+      "to": "NOM-616",
+      "rel": "resolves"
+    },
+    {
+      "from": "commit:b2f66fc",
+      "to": "NOM-884",
+      "rel": "resolves"
     }
   ]
 }

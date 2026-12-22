@@ -1,0 +1,103 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NOMARK Command Chain Envelope",
+  "description": "Universal handoff wrapper for all agent-to-agent communication in NOMARK v2.",
+  "type": "object",
+  "required": [
+    "$meta",
+    "chain_id",
+    "step",
+    "source",
+    "target",
+    "payload",
+    "meta"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$meta": {
+      "$ref": "#/definitions/meta_block"
+    },
+    "chain_id": {
+      "type": "string",
+      "description": "UUID for the full chain execution"
+    },
+    "step": {
+      "type": "integer",
+      "description": "Sequential step number in the chain"
+    },
+    "source": {
+      "type": "string",
+      "description": "Agent or process that produced this handoff"
+    },
+    "target": {
+      "type": "string",
+      "description": "Agent or process that consumes this handoff"
+    },
+    "payload": {
+      "$ref": "#/definitions/payload"
+    },
+    "meta": {
+      "$ref": "#/definitions/chain_meta"
+    }
+  },
+  "definitions": {
+    "meta_block": {
+      "type": "object",
+      "required": [
+        "schema_id",
+        "schema_version",
+        "document_version",
+        "created",
+        "last_modified",
+        "modified_by",
+        "changelog_ref"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_id": { "type": "string" },
+        "schema_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "document_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "created": { "type": "string", "format": "date-time" },
+        "last_modified": { "type": "string", "format": "date-time" },
+        "modified_by": { "type": "string" },
+        "changelog_ref": { "type": ["string", "null"] }
+      }
+    },
+    "payload": {
+      "type": "object",
+      "required": ["type", "data"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["task", "result", "decision", "review", "escalation"]
+        },
+        "data": {
+          "type": "object",
+          "description": "Shape depends on payload.type"
+        }
+      }
+    },
+    "chain_meta": {
+      "type": "object",
+      "required": ["timestamp", "charter_version", "session_id"],
+      "additionalProperties": false,
+      "properties": {
+        "timestamp": { "type": "string", "format": "date-time" },
+        "charter_version": { "type": "string", "description": "Charter version governing this execution" },
+        "session_id": { "type": "string", "description": "Git-native session memory reference" },
+        "resource_refs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "resources.json keys consumed or produced"
+        },
+        "trust_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Trust agent confidence"
+        }
+      }
+    }
+  }
+}

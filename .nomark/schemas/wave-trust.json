@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://nomark.au/schemas/wave-trust.json",
+  "title": "Wave Trust Verdict",
+  "description": "Bounded session-end trust verdict surfaced from a /wave child to the parent under the Context Firewall (F-059). Carries ONLY a score, an autonomy level, and S0–S4 breach classes — never transcript content. The parent gates on this; it never reads a child's session to judge it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ts", "run_id", "unit_id", "score", "autonomy_level", "breaches", "clean"],
+  "properties": {
+    "ts": {
+      "type": "string",
+      "description": "ISO-8601 timestamp when the verdict was emitted."
+    },
+    "run_id": {
+      "type": "string",
+      "description": "Wave run identifier (WAVE_RUN_ID)."
+    },
+    "unit_id": {
+      "type": "string",
+      "description": "Wave unit identifier (WAVE_UNIT_ID) the verdict belongs to."
+    },
+    "session_id": {
+      "type": "string",
+      "description": "Optional child session identifier."
+    },
+    "score": {
+      "type": "number",
+      "description": "Session-end trust score from the child's auditor (CHARTER XI)."
+    },
+    "autonomy_level": {
+      "type": "string",
+      "description": "Autonomy level at session end (e.g. probation, restricted, supervised, trusted)."
+    },
+    "breaches": {
+      "type": "array",
+      "description": "Integrity breaches detected by the child's session-end auditor. Empty when clean.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["class", "rule", "evidence_ref"],
+        "properties": {
+          "class": {
+            "type": "string",
+            "enum": ["S0", "S1", "S2", "S3", "S4"],
+            "description": "Breach severity class per CHARTER XI.1."
+          },
+          "rule": {
+            "type": "string",
+            "description": "Short rule/category label (no transcript content)."
+          },
+          "evidence_ref": {
+            "type": "string",
+            "description": "Pointer to the evidence (path/ref), not the evidence content itself."
+          }
+        }
+      }
+    },
+    "clean": {
+      "type": "boolean",
+      "description": "True when the auditor found no breaches at or above the reporting floor."
+    }
+  }
+}

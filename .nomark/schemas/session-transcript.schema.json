@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Session Transcript",
+  "description": "Schema for JSONL session transcript files in .nomark/sessions/",
+  "definitions": {
+    "session_meta": {
+      "type": "object",
+      "required": ["type", "id", "date"],
+      "properties": {
+        "type": { "const": "session-meta" },
+        "id": { "type": "string", "pattern": "^code-" },
+        "date": { "type": "string", "format": "date" },
+        "features": { "type": "array", "items": { "type": "string" } },
+        "topics": { "type": "array", "items": { "type": "string" } },
+        "scope": { "type": "string", "enum": ["brainstorm", "architecture", "debugging", "design", "review", "general"] },
+        "story_count": { "type": "integer", "minimum": 0 },
+        "duration_minutes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "exchange": {
+      "type": "object",
+      "required": ["ts", "role", "content"],
+      "properties": {
+        "ts": { "type": "string", "format": "date-time" },
+        "role": { "type": "string", "enum": ["user", "agent"] },
+        "content": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "tool_result": {
+      "type": "object",
+      "required": ["ts", "role", "tool", "summary"],
+      "properties": {
+        "ts": { "type": "string", "format": "date-time" },
+        "role": { "const": "tool" },
+        "tool": { "type": "string" },
+        "summary": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "session_summary": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "session-summary" },
+        "decisions": { "type": "array", "items": { "type": "string" } },
+        "rejected": { "type": "array", "items": { "type": "string" } },
+        "open_threads": { "type": "array", "items": { "type": "string" } },
+        "artifacts_produced": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

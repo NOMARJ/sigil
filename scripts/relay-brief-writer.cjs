@@ -17,7 +17,41 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 
+const { decideAuthority, levelForScore } = require("./lib/authority.cjs");
+
 const ROOT = process.cwd();
+
+// F-073 SEC-US-003 — secrets egress redaction at the relay-brief write boundary.
+// Loading is defensive and redaction is fail-open: a redaction fault must never
+// block the brief write (a blocked relay is worse than a logged leak).
+let _secure;
+let _secureTried = false;
+function loadSecure() {
+  if (_secureTried) return _secure;
+  _secureTried = true;
+  try {
+    _secure = require("../../../../secure/src/redact/index.ts");
+  } catch {
+    _secure = null;
+  }
+  return _secure;
+}
+
+// F-074 SEC-US-011 — DLP classification at the same relay-brief write
+// boundary as the P1 secrets redaction above. Fail-open, loud: never blocks
+// the brief write; see dlp/scan/boundary.ts for the block-verdict fallback.
+let _secureDlp;
+let _secureDlpTried = false;
+function loadSecureDlp() {
+  if (_secureDlpTried) return _secureDlp;
+  _secureDlpTried = true;
+  try {
+    _secureDlp = require("../../../../secure/src/dlp/scan/index.ts");
+  } catch {
+    _secureDlp = null;
+  }
+  return _secureDlp;
+}
 
 function parseArgs() {
   const args = process.argv.slice(2);
@@ -37,6 +71,47 @@ function readJson(filePath, fallback) {
   }
 }
 
+// Both PRD formats name the SOLUTION.md feature. A slug or Linear issue alone
+// cannot identify it, and a PRD covering several features has no single ref.
+function singleFeatureRef(values) {
+  const refs = new Set();
+  for (const value of values) {
+    if (typeof value !== "string") return null;
+    const label = value.trim();
+    const match = label.match(/^(F-\d{3})(?:$|[ \t]+(?:[—–·-][ \t]|\())/);
+    if (!match || label.match(/\bF-\d+/g).length !== 1) return null;
+    refs.add(match[1]);
+  }
+  return refs.size === 1 ? [...refs][0] : null;
+}
+
+function readPrd(filePath) {
+  const empty = { acceptanceCriteria: [], featureRef: null };
+  let content;
+  try {
+    content = fs.readFileSync(filePath, "utf8").trimStart();
+    if (!content.startsWith("# ")) {
+      const prd = JSON.parse(content);
+      const declarations = [prd.feature_id, prd.solutionFeature].filter(value => value != null);
+      if (typeof prd.feature === "string" && /^F-\d/.test(prd.feature.trim())) declarations.push(prd.feature);
+      return { acceptanceCriteria: prd.acceptance_criteria || [], featureRef: singleFeatureRef(declarations) };
+    }
+  } catch {
+    return empty;
+  }
+
+  const declarations = [];
+  for (const line of content.split(/\r?\n/)) {
+    // Some PRDs place their metadata in the Introduction. Examples and later
+    // sections can mention other features and do not declare the work ref.
+    if (/^#{2,6}\s/.test(line) && !/^## Introduction\s*$/i.test(line)) break;
+    if (/^\s*(?:```|~~~)/.test(line)) break;
+    const field = line.match(/^\*\*Feature:\*\*[ \t]*(.*)$/);
+    if (field) declarations.push(field[1]);
+  }
+  return { acceptanceCriteria: [], featureRef: singleFeatureRef(declarations) };
+}
+
 function hashFile(filePath) {
   try {
     const content = fs.readFileSync(filePath, "utf8");
@@ -53,27 +128,49 @@ function parseProgressMd() {
 
   const stories = [];
   let currentStory = null;
+  let statusLatched = false;
   let inProgressStory = null;
 
   for (const line of lines) {
-    const storyMatch = line.match(/^### (US-\d{3}): (.+?) \[scope: (\w+)\]/);
+    // Story headers: legacy `### US-001: Title [scope: trivial]` /
+    // `### STORY-001: Title` and feature-scoped `### US-F040-003: Title [scope:complex]`.
+    // Scope spacing is optional and trailing text inside [scope:...] is tolerated.
+    const scopedMatch = line.match(/^### ((?:US|STORY)-[A-Za-z0-9-]+): (.+?) \[scope:\s*(\w+)[^\]]*\]/);
+    const bareMatch = scopedMatch ? null : line.match(/^### ((?:US|STORY)-[A-Za-z0-9-]+): (.+?)\s*$/);
+    const storyMatch = scopedMatch || bareMatch;
     if (storyMatch) {
       if (currentStory) stories.push(currentStory);
       currentStory = {
         id: storyMatch[1],
-        title: storyMatch[2],
-        scope: storyMatch[3],
+        title: scopedMatch ? storyMatch[2] : storyMatch[2].trim(),
+        scope: scopedMatch ? storyMatch[3] : null,
         status: "TODO",
         linear_id: null,
         files: [],
         dependencies: [],
       };
+      statusLatched = false;
+      continue;
+    }
+
+    // Section boundary: any non-story heading (`### ` / `## ` / `# `) or `---`
+    // separator ends the current story context so a later `**Status:**` line
+    // (e.g. an unrelated `### RPT-GEN-001:` block, or sibling `#### ` sub-story)
+    // cannot bleed onto the previous tracked story. Story-ID headers are handled
+    // above, so this only fires for non-story boundaries.
+    if (/^#{1,3} /.test(line) || /^---\s*$/.test(line)) {
+      if (currentStory) stories.push(currentStory);
+      currentStory = null;
+      statusLatched = false;
       continue;
     }
 
     if (currentStory) {
-      const statusMatch = line.match(/\*\*Status:\*\* (\w[\w ]*)/);
-      if (statusMatch) currentStory.status = statusMatch[1].trim();
+      const statusMatch = !statusLatched && line.match(/\*\*Status:\*\* (\w[\w ]*)/);
+      if (statusMatch) {
+        currentStory.status = statusMatch[1].trim();
+        statusLatched = true;
+      }
 
       const linearMatch = line.match(/\*\*Linear:\*\* (NOM-\d+)/);
       if (linearMatch) currentStory.linear_id = linearMatch[1];
@@ -173,13 +270,24 @@ function main() {
   const maxDepthFull = config.relay?.max_depth_full || 5;
   const maxDepthSupervised = config.relay?.max_depth_supervised || 3;
   const trust = trustScore.current || 0;
+
+  // The two trust thresholds this file used to spell out (>= 0.8, >= 0.5) are
+  // now decided by scripts/lib/authority.cjs, the one pure authority function
+  // (buzz pick 4). Only the depth NUMBERS stay here — those are relay policy
+  // from .nomark/config.json, not authority. The gate is which of them applies.
+  const canContinue = decideAuthority({ action: "relay-self-continuation", score: trust });
+  const canGoDeep = decideAuthority({ action: "relay-extended-depth", score: trust });
   let maxDepth;
-  if (trust >= 0.8) maxDepth = maxDepthFull;
-  else if (trust >= 0.5) maxDepth = maxDepthSupervised;
+  if (canGoDeep.allowed) maxDepth = maxDepthFull;
+  else if (canContinue.allowed) maxDepth = maxDepthSupervised;
   else maxDepth = 0;
 
-  if (trust < 0.5) {
-    process.stderr.write(`[RELAY] Trust ${trust} < 0.5 — self-continuation blocked. Writing brief as pending for manual pickup.\n`);
+  if (!canContinue.allowed) {
+    process.stderr.write(
+      `[RELAY] Trust ${trust} → ${levelForScore(trust)}, self-continuation needs ` +
+      `${canContinue.minLevel} (CHARTER ${canContinue.charter}) — blocked. ` +
+      `Writing brief as pending for manual pickup.\n`
+    );
   }
 
   if (depth > maxDepth && maxDepth > 0) {
@@ -205,13 +313,12 @@ function main() {
   const capabilities = extractCapabilities(remaining, config);
   const spawn = determineSpawnMechanism(capabilities, config);
 
-  const prdContent = readJson(path.join(ROOT, prdPath), null);
-  let acceptanceCriteria = [];
-  if (prdContent && prdContent.acceptance_criteria) {
-    acceptanceCriteria = prdContent.acceptance_criteria;
-  }
+  // F-072 US-006 — additive canvas orientation pointer, non-evidentiary.
+  // null when no canvas was ever emitted for this feature.
+  const canvasRefRelpath = path.join(".nomark", "canvas", `${featureSlug}.mmd`);
+  const canvasRef = fs.existsSync(path.join(ROOT, canvasRefRelpath)) ? canvasRefRelpath : null;
 
-  const featureRef = remaining[0]?.linear_id ? remaining[0].linear_id.replace(/NOM-\d+/, "F-032") : "F-032";
+  const { acceptanceCriteria, featureRef } = readPrd(path.join(ROOT, prdPath));
 
   const date = new Date().toISOString().split("T")[0];
   const briefId = `BRF-${date}-${featureSlug}`;
@@ -238,18 +345,26 @@ function main() {
     acceptance_criteria: acceptanceCriteria,
     context: {
       linear_id: null,
-      feature_ref: "F-032",
+      feature_ref: featureRef || "F-032",
+      feature_ref_source: featureRef ? "prd" : "relay_runtime_fallback",
       prd_path: prdPath,
       related_commits: [],
       related_briefs: [],
-      notes: `Relay depth ${depth}. Trust at relay: ${trust}. Mechanism: ${spawn.preferred}.`,
+      notes: `Relay depth ${depth}. Trust at relay: ${trust}. Mechanism: ${spawn.preferred}.` +
+        (featureRef ? "" : " Work feature unknown. F-032 identifies the relay runtime."),
     },
     governance: {
       max_scope: "feature",
       requires_approval: [],
       charter_constraints: ["CHARTER II.4", "CHARTER II.5"],
     },
-    status: trust < 0.5 ? "pending" : "pending",
+    // Was `trust < 0.5 ? "pending" : "pending"` — a branch on trust whose two
+    // arms were the same string, so it never decided anything. Collapsed rather
+    // than repaired: what the second arm was meant to be is not recoverable
+    // from the code, and inventing one would change relay behaviour under the
+    // cover of a refactor. A brief is written as pending at every trust level;
+    // the trust gate above is what decides whether it may be self-claimed.
+    status: "pending",
     claimed_by: null,
     claimed_at: null,
     completed_at: null,
@@ -287,6 +402,7 @@ function main() {
         : null,
       file_hashes: fileHashes,
       progress_md_snapshot: "progress.md",
+      canvas_ref: canvasRef,
     },
   };
 
@@ -295,7 +411,22 @@ function main() {
     fs.mkdirSync(briefsDir, { recursive: true });
   }
 
-  fs.writeFileSync(briefPath, JSON.stringify(brief, null, 2));
+  let briefJson = JSON.stringify(brief, null, 2);
+  const secure = loadSecure();
+  if (secure) {
+    // Redact any secret material that reached the brief via progress-derived
+    // state before it persists; emit a content-free audit event. Fail-open.
+    briefJson = secure.redactForBoundary(briefJson, "relay", {
+      projectDir: ROOT,
+      meta: { file: briefFileName },
+    }).text;
+  }
+  const secureDlp = loadSecureDlp();
+  if (secureDlp) {
+    // DLP classification at the same boundary; fail-open, loud (see loader above).
+    briefJson = secureDlp.dlpForBoundary(briefJson, "relay", { projectDir: ROOT }).output;
+  }
+  fs.writeFileSync(briefPath, briefJson);
 
   try {
     const schema = readJson(path.join(ROOT, ".nomark", "schemas", "continuation-brief.json"), null);
@@ -330,6 +461,18 @@ function main() {
     `[RELAY] Stories remaining: ${remaining.length}\n` +
     `[RELAY] Trust: ${trust} | Depth: ${depth}/${maxDepth} | Mechanism: ${spawn.preferred}\n` +
     `[RELAY] Capabilities: ${capabilities.join(", ")}\n`
+  );
+
+  // The launcher contract, manual today. The relay successor spawn is retired
+  // (scripts/wave-spawn.cjs), and the one registered `claude -p` launcher,
+  // claude-harness/hooks/design-greenfield-trigger.cjs, exports
+  // NOMARK_BRIEF_PATH for a greenfield brief with no relay leg — so no wired
+  // path carries this brief anywhere. It reaches the successor's SessionStart
+  // hook only if the lead exports this path by hand. Documented in
+  // docs/reference/session-protocols.md and the relay skill; consumed by
+  // observe-session-start.cjs#predecessorStamp.
+  process.stderr.write(
+    `successor launcher: export NOMARK_BRIEF_PATH=${briefPath} before the successor's SessionStart\n`
   );
 
   process.stdout.write(briefPath);

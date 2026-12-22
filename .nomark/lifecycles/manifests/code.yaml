@@ -1,0 +1,186 @@
+# Code Lifecycle Manifest — NOMARK Code Harness
+# Extracted from pipeline.json, routing.json, layers.json, skill-activation/SKILL.md
+# Source audit: .nomark/lifecycles/manifests/code-audit.md
+# Feature: F-028 (Code Lifecycle Extraction)
+
+name: code
+version: "1.0.0"
+description: "Software development lifecycle — DISCOVER → PLAN → BUILD → VERIFY → SHIP"
+
+stages:
+  - id: discover
+    # Source: skill-activation THINK phase, product-lifecycle pipeline stage 1
+    # Routing: discovery category (sonnet, 0.7, standard)
+    # Layers: discovery composition (discover + hcd + governance)
+    entry_criteria: []
+    exit_criteria:
+      - "artifact:discovery-brief.md"
+    trust_gate: 0.0
+    artifacts:
+      - name: discovery-brief.md
+        type: markdown
+    skills:
+      - empathy-engine
+      - brainstorming
+      - inverted-thinking
+      - prompt-engineer
+    persona: discoverer
+    routing:
+      model: sonnet
+      temperature: 0.7
+      thinking: standard
+    layers:
+      execution: discover
+      enhancements:
+        - hcd
+      guarantee: governance
+
+  - id: plan
+    # Source: skill-activation PLAN phase, autopilot decompose phase
+    # Routing: architecture category (opus, 0.3, extended)
+    # Layers: planning composition (plan + governance)
+    # Gate: operator_approval from pipeline.json autopilot.decompose
+    entry_criteria:
+      - "artifact:discovery-brief.md"
+    exit_criteria:
+      - "artifact:plan.md"
+      - "artifact:stories.md"
+      # Pre-execution consistency gate (F-060): build cannot start until /analyze
+      # returns PASS. Zero unresolved [NEEDS CLARIFICATION] markers (F-061).
+      - "artifact:analysis-report.json"
+    trust_gate: 0.3
+    artifacts:
+      - name: plan.md
+        type: markdown
+      - name: stories.md
+        type: markdown
+      - name: analysis-report.json
+        type: json
+    skills:
+      - plan_feature
+      - plan_assessment
+      - plan_architecture
+      - derisk
+      - analyze
+      - prompt-engineer
+      - tdd
+      - git-worktrees
+    persona: planner
+    routing:
+      model: opus
+      temperature: 0.3
+      thinking: extended
+    layers:
+      execution: plan
+      enhancements: []
+      guarantee: governance
+
+  - id: build
+    # Source: skill-activation BUILD phase, autopilot build phase
+    # Routing: varies by sub-task (testing/sonnet, refactor/haiku, infra/opus)
+    # Layers: default composition (build + git + trust-agent)
+    entry_criteria:
+      - "artifact:plan.md"
+      - "artifact:stories.md"
+    exit_criteria:
+      - "artifact:manifest.md"
+      # F-097: the stage may not exit on a markdown file existing. `changed-scope`
+      # runs every check whose scope matches what this session actually touched
+      # (.nomark/config/implementation-gates.json). Unknown criterion kinds now
+      # DENY, so a typo here blocks the stage rather than waving it through.
+      - "check:changed-scope"
+    trust_gate: 0.5
+    artifacts:
+      - name: manifest.md
+        type: markdown
+    skills:
+      - tdd
+      - autopilot
+      - systematic-debugging
+      - subagent-dispatch
+    persona: builder
+    routing:
+      model: sonnet
+      temperature: 0.0
+      thinking: standard
+    layers:
+      execution: build
+      enhancements:
+        - git
+      guarantee: trust-agent
+
+  - id: verify
+    # Source: skill-activation VERIFY phase, autopilot verify phase
+    # Routing: security category (opus, 0.0, extended)
+    # Layers: security-audit composition (build + security + git + trust-agent)
+    entry_criteria:
+      - "artifact:manifest.md"
+    exit_criteria:
+      - "artifact:evidence.md"
+    trust_gate: 0.0
+    artifacts:
+      - name: evidence.md
+        type: markdown
+    skills:
+      - verification-before-completion
+      - uat-generate
+      - uat-run
+      - uat-quality
+      - receiving-code-review
+      - prompt-engineer
+    persona: verifier
+    routing:
+      model: opus
+      temperature: 0.0
+      thinking: extended
+    layers:
+      execution: build
+      enhancements:
+        - security
+        - git
+      guarantee: trust-agent
+
+  - id: ship
+    # Source: skill-activation SHIP phase, autopilot report phase
+    # Routing: infrastructure category (opus, 0.0, extended)
+    # Layers: default composition (build + git + trust-agent)
+    entry_criteria:
+      - "artifact:evidence.md"
+    exit_criteria:
+      - "artifact:completion.json"
+    trust_gate: 0.8
+    artifacts:
+      - name: completion.json
+        type: json
+    skills:
+      - deploy-pack
+      - ci
+      - git-worktrees
+      - verification-before-completion
+    persona: shipper
+    routing:
+      model: opus
+      temperature: 0.0
+      thinking: extended
+    layers:
+      execution: build
+      enhancements:
+        - git
+      guarantee: trust-agent
+    handoff_to: "ops.monitor"
+
+# Autopilot phase mapping (from pipeline.json autopilot pipeline)
+# autopilot.decompose → discover + plan
+# autopilot.build → build
+# autopilot.verify → verify
+# autopilot.report → ship
+autopilot_mapping:
+  decompose:
+    - discover
+    - plan
+  build:
+    - build
+  verify:
+    - verify
+  report:
+    - ship

@@ -1,0 +1,88 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NOMARK Changelog Entry",
+  "description": "Schema for changelog entries. Immutable append-only change log.",
+  "type": "object",
+  "required": [
+    "$meta",
+    "id",
+    "type",
+    "version_from",
+    "version_to",
+    "date",
+    "author",
+    "summary",
+    "rfc_ref",
+    "impact"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$meta": {
+      "$ref": "#/definitions/meta_block"
+    },
+    "id": {
+      "type": "string",
+      "description": "Schema or document ID that changed"
+    },
+    "type": {
+      "type": "string",
+      "enum": ["schema_change", "document_change", "migration"]
+    },
+    "version_from": {
+      "type": ["string", "null"],
+      "description": "Previous version. Null for initial creation."
+    },
+    "version_to": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "author": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string",
+      "description": "One sentence. What changed and why."
+    },
+    "rfc_ref": {
+      "type": ["string", "null"],
+      "description": "Path to the RFC that authorised this change. Null for initial creation."
+    },
+    "impact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "files_affected": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Paths to files that needed updating"
+        },
+        "breaking": {
+          "type": "boolean"
+        },
+        "migration_applied": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "meta_block": {
+      "type": "object",
+      "required": ["schema_id", "schema_version", "document_version", "created", "last_modified", "modified_by", "changelog_ref"],
+      "additionalProperties": false,
+      "properties": {
+        "schema_id": { "type": "string" },
+        "schema_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "document_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "created": { "type": "string", "format": "date-time" },
+        "last_modified": { "type": "string", "format": "date-time" },
+        "modified_by": { "type": "string" },
+        "changelog_ref": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

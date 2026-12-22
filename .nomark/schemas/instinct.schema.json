@@ -1,0 +1,101 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NOMARK Instinct",
+  "description": "Schema for learned patterns extracted from completed chains.",
+  "type": "object",
+  "required": [
+    "$meta",
+    "instinct_id",
+    "version",
+    "status",
+    "pattern",
+    "confidence",
+    "source_chain",
+    "created"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$meta": {
+      "$ref": "#/definitions/meta_block"
+    },
+    "instinct_id": {
+      "type": "string",
+      "pattern": "^inst-[a-z0-9-]+$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["pending", "proven", "promoted", "expired", "rejected"]
+    },
+    "pattern": {
+      "type": "object",
+      "required": ["trigger", "observation", "recommendation"],
+      "additionalProperties": false,
+      "properties": {
+        "trigger": {
+          "type": "string",
+          "description": "What condition activates this instinct"
+        },
+        "observation": {
+          "type": "string",
+          "description": "What was observed in the source chain"
+        },
+        "recommendation": {
+          "type": "string",
+          "description": "What to do when triggered"
+        }
+      }
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Current confidence score"
+    },
+    "source_chain": {
+      "type": "string",
+      "description": "chain_id that produced this instinct"
+    },
+    "created": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "parent_id": {
+      "type": ["string", "null"],
+      "description": "Instinct this was derived from"
+    },
+    "lineage": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Version history chain"
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "expires": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "When this instinct expires if not confirmed"
+    }
+  },
+  "definitions": {
+    "meta_block": {
+      "type": "object",
+      "required": ["schema_id", "schema_version", "document_version", "created", "last_modified", "modified_by", "changelog_ref"],
+      "additionalProperties": false,
+      "properties": {
+        "schema_id": { "type": "string" },
+        "schema_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "document_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "created": { "type": "string", "format": "date-time" },
+        "last_modified": { "type": "string", "format": "date-time" },
+        "modified_by": { "type": "string" },
+        "changelog_ref": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

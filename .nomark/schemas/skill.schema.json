@@ -1,0 +1,224 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NOMARK Skill Definition",
+  "description": "Schema for defining agent capabilities in the NOMARK v2 runtime.",
+  "type": "object",
+  "required": [
+    "$meta",
+    "skill_id",
+    "name",
+    "version",
+    "domain",
+    "capability",
+    "interface",
+    "constraints"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$meta": {
+      "$ref": "#/definitions/meta_block"
+    },
+    "skill_id": {
+      "type": "string",
+      "pattern": "^skill-[a-z0-9-]+$"
+    },
+    "name": {
+      "type": "string",
+      "description": "Human-readable skill name"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "domain": {
+      "type": "string",
+      "enum": [
+        "security",
+        "governance",
+        "engineering",
+        "analysis",
+        "operations",
+        "growth",
+        "design"
+      ],
+      "description": "Functional domain this skill belongs to"
+    },
+    "capability": {
+      "type": "string",
+      "description": "One sentence. What this skill enables an agent to do."
+    },
+    "interface": {
+      "type": "object",
+      "required": [
+        "inputs",
+        "outputs"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/skill_param"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/skill_output"
+          }
+        }
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Non-negotiable rules when exercising this skill"
+    },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "External tools required (CLI, API, MCP server)"
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Other skill_ids this skill depends on"
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "resources.json keys that must exist before invocation"
+        }
+      }
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "charter_ref": {
+          "type": "string"
+        },
+        "risk_level": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "audit_trail": {
+          "type": "boolean",
+          "description": "Must all invocations be logged?"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "meta_block": {
+      "type": "object",
+      "required": [
+        "schema_id",
+        "schema_version",
+        "document_version",
+        "created",
+        "last_modified",
+        "modified_by",
+        "changelog_ref"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_id": {
+          "type": "string"
+        },
+        "schema_version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "document_version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "created": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "last_modified": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "modified_by": {
+          "type": "string"
+        },
+        "changelog_ref": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "skill_param": {
+      "type": "object",
+      "required": [
+        "name",
+        "type",
+        "required"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string"
+        },
+        "accepts_from": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Resource types from resources.json this input can bind to"
+        }
+      }
+    },
+    "skill_output": {
+      "type": "object",
+      "required": [
+        "name",
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "registers_as": {
+          "type": "string",
+          "description": "Resource type to register in resources.json on completion"
+        }
+      }
+    }
+  }
+}

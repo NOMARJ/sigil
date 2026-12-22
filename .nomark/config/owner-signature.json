@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "format": "freeform",
+  "freeform": {
+    "pattern": "^approved: .+ — owner @ \\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?(\\.[0-9]+)?Z?$",
+    "example": "approved: ratifying CHARTER Article XII text after owner edit — owner @ 2026-05-13T14:00:00Z"
+  },
+  "future_formats": {
+    "pgp": null,
+    "hmac": null
+  },
+  "notes": "Freeform syntax is available to legacy text-based consumers. High-agency grant issuance and lookup require Ed25519. Protected actions require NOMARK_OWNER_PUBLIC_KEY_PEM from the trusted launcher."
+}
